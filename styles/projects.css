@@ -42,12 +42,12 @@
   opacity: 0.85;
 }
 
-/* 项目列表：三列文字行。窄屏见文末。 */
+/* 项目列表：双列文字行（4～6 个项目时 2×N 比 3+1 更稳重，且说明行宽更舒展）。窄屏见文末。 */
 .projects-list {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(3, minmax(280px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(2, minmax(280px, 1fr));
+  gap: 20px 24px;
   padding-top: 40px;
   justify-content: center;
 }
@@ -87,14 +87,6 @@
   font-size: 0.82rem;
   line-height: 1.5;
   color: var(--meta);
-}
-
-/* 中宽：三栏最小 840px + 间距，900px 以下改两栏，避免横向溢出 */
-/* （900 档补上 responsive.css 注释里说的三档：900 / 680 / 480） */
-@media (max-width: 900px) {
-  .projects-list {
-    grid-template-columns: repeat(2, minmax(280px, 1fr));
-  }
 }
 
 /* 窄屏 */
