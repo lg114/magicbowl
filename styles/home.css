@@ -65,6 +65,10 @@
   color: var(--text);
   letter-spacing: 0;
 }
+/* 主题转折处的轻微呼吸留白（工作 → 生活/阅读 → 联系），不加分隔线 */
+.intro__text--break {
+  margin-top: 36px;
+}
 /* 正文内联链接：--ink 比正文的 --text 亮一档，再加半粗，在灰正文里跳出来。
    --ink 已是文字令牌里最亮的一档，再要突出只能靠字重 / 下划线，不能再靠颜色。 */
 .intro__link {

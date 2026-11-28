@@ -31,12 +31,12 @@
   padding: 6px 2px;
   transition: opacity 0.2s ease;
 }
-.nav__link:hover {
+.nav__link:hover,
+.nav__link[aria-current="page"] {
   opacity: 1;
 }
-/* 当前页不做颜色区分：导航借 antfu.me 的透明度做法——平时是正文色打六折，
-   只用「hover 变实（opacity 0.6 → 1）」表达可交互，不换颜色，
-   避免页面切换时出现一块常驻的强调色。 */
+/* 当前页不做颜色区分：导航平时是正文色打六折，
+   当前所在栏目与 hover 同样提亮到 opacity: 1，不引入额外强调色。 */
 /* 站内项图标：宽屏隐藏，仅窄屏（≤680px，见 responsive.css）替代文字显示 */
 .nav__glyph {
   display: none;

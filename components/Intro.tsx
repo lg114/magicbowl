@@ -46,7 +46,7 @@ export default function Intro() {
           </Link>
           , sharing my views on things.
         </p>
-        <p className="intro__text">
+        <p className="intro__text intro__text--break">
           Apart from programming, I love games, sports, movies, and music. I enjoy sharing
           my life, and figuring out how to live in a way that feels true to myself.
         </p>
@@ -56,7 +56,7 @@ export default function Intro() {
           quietly rearranges how I see things, and it’s still the clearest mirror I’ve found
           for thinking about my own life.
         </p>
-        <p className="intro__text">
+        <p className="intro__text intro__text--break">
           If something here resonates,{" "}
           <a
             className="intro__link"
