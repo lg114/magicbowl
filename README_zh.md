@@ -21,7 +21,7 @@
 | --- | --- |
 | **在线站点** | <https://www.magicbowl.tech> |
 | **内容语言** | 文章以中文（zh-CN）撰写 |
-| **页面** | 首页、博客归档、文章详情、Projects、Demo（实验页） |
+| **页面** | 首页、博客归档、文章详情、Projects |
 | **许可** | [MIT](LICENSE) |
 
 [English](README.md) | **简体中文**
@@ -98,8 +98,7 @@ app/                    # 路由与 Next.js 特殊文件
   layout.tsx            # 根布局：字体、导航、页脚
   page.tsx              # 首页
   posts/                # /posts 归档 与 /posts/[slug] 详情
-  projects/             # /projects 项目页（卡片外链仓库；/projects/ragmate 是旧链接跳转）
-  demo/                 # /demo 列表与 /demo/ragmate 案例页
+  projects/             # /projects 项目页（卡片外链仓库）
   feed.xml/             # RSS 订阅路由
   sitemap.ts robots.ts  # SEO
   manifest.ts           # Web App Manifest
@@ -147,7 +146,7 @@ excerpt: 文章摘要
 大部分站点级配置集中在 [`lib/site.ts`](lib/site.ts)：
 
 - `siteConfig` 基础项：`name`、`title`、`description`、`author`、`url`（规范站点地址，用于 metadata、canonical 和 sitemap）、`locale`、`startYear`
-- `siteConfig.nav`：顶部导航（Blog / Projects / Demo），新增页面时同步更新这里
+- `siteConfig.nav`：顶部导航（Blog / Projects），新增页面时同步更新这里
 - `siteConfig.projects`：项目条目（`name`、`desc`、`tech`、`status`、`repo`、`featured`）
 - `siteConfig.social`：GitHub、X 和 Email 链接
 

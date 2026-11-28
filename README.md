@@ -21,7 +21,7 @@ MagicBowl is a static-first personal site. Pages are rendered with the Next.js A
 | --- | --- |
 | **Live site** | <https://www.magicbowl.tech> |
 | **Content language** | Posts are written in Chinese (zh-CN) |
-| **Pages** | Home, Blog archive, post pages, Projects, Demo (experiments) |
+| **Pages** | Home, Blog archive, post pages, Projects |
 | **License** | [MIT](LICENSE) |
 
 **English** | [简体中文](README_zh.md)
@@ -99,8 +99,6 @@ app/                    # Routes and Next.js special files
   page.tsx              # Home
   posts/                # /posts archive and /posts/[slug] post pages
   projects/             # /projects page — cards link out to repos
-                        # (/projects/ragmate is a legacy redirect)
-  demo/                 # /demo list and /demo/ragmate case study
   feed.xml/             # RSS feed route
   sitemap.ts robots.ts  # SEO
   manifest.ts           # Web App Manifest
@@ -148,7 +146,7 @@ The `slug` comes from the file name: `coffee-and-code.md` → `/posts/coffee-and
 Most site-level configuration lives in [`lib/site.ts`](lib/site.ts):
 
 - `siteConfig` basics: `name`, `title`, `description`, `author`, `url` (canonical site URL used for metadata, canonical links, and the sitemap), `locale`, `startYear`
-- `siteConfig.nav`: top navigation entries (Blog / Projects / Demo) — update this when adding a page
+- `siteConfig.nav`: top navigation entries (Blog / Projects) — update this when adding a page
 - `siteConfig.projects`: project entries (`name`, `desc`, `tech`, `status`, `repo`, `featured`)
 - `siteConfig.social`: GitHub, X, and email links
 
