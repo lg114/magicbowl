@@ -33,11 +33,7 @@ export default function Intro() {
           .
         </p>
         <p className="intro__text">
-          I also work on UI design, creating interfaces that feel intuitive and polished. See the{" "}
-          <Link className="intro__link" href="/demo">
-            demo
-          </Link>
-          .
+          I also work on UI design, creating interfaces that feel intuitive and polished.
         </p>
         <p className="intro__text">
           I write on{" "}

@@ -16,16 +16,12 @@ export const siteConfig = {
   nav: [
     { href: "/posts", label: "Blog" },
     { href: "/projects", label: "Projects" },
-    { href: "/demo", label: "Demo" },
   ],
   projects: [
     {
       name: "RagMate",
       desc: "Self-hosted RAG system with hybrid retrieval, reranking and cited Q&A",
       repo: "https://github.com/lg114/RagMate",
-      // 关联 lib/case-studies.ts 的案例条目（案例页自己用它反查仓库地址）。
-      // 卡片仍然外链 repo，不跳案例页。
-      slug: "ragmate",
     },
     {
       name: "MagicBowl",
@@ -43,15 +39,6 @@ export const siteConfig = {
       repo: "https://github.com/lg114/dsh-md-live",
     },
   ] satisfies Project[],
-  // Demo 合集列表，与 projects 一样在此集中维护，页面只做渲染。
-  // href 是站内路径，页面须用 <Link> 而非原生 <a>，否则点击会整页刷新。
-  demos: [
-    {
-      name: "RagMate",
-      desc: "RAG Q&A over your own documents, with cited answers.",
-      href: "/demo/ragmate",
-    },
-  ],
   social: {
     github: "https://github.com/lg114",
     email: "mailto:charlesgan2001@qq.com",

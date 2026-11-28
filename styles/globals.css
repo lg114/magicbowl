@@ -14,7 +14,5 @@
 @import "./post.css" layer(pages);
 @import "./notfound.css" layer(pages);
 @import "./projects.css" layer(pages);
-@import "./demo.css" layer(pages);
-@import "./case-study.css" layer(pages);
 @import "./footer.css" layer(pages);
 @import "./responsive.css" layer(responsive);
