@@ -7,7 +7,7 @@
 @media (max-width: 680px) {
   :root { --page-top: 104px; }
   .intro { padding: var(--page-top) 32px 72px; }
-  .intro__hi { font-size: 1.7rem; }
+  .intro__hi,
   .intro__text { font-size: 1rem; }
   .post__title { font-size: 2rem; }
   .post__body { font-size: 1rem; }
@@ -23,7 +23,7 @@
 @media (max-width: 480px) {
   :root { --page-top: 88px; }
   .intro { padding: var(--page-top) 24px 64px; }
-  .intro__hi { font-size: 1.5rem; }
+  .intro__hi,
   .intro__text { font-size: 0.95rem; }
   .archive-page-header__title { font-size: 1.9rem; }
   .post__title { font-size: 1.7rem; }

@@ -100,38 +100,34 @@
 .ygroup__link {
   display: block;
   text-decoration: none;
-  /* 整行同一套透明度机制（与导航一致）：正文色平时打六折，hover 只变实、不换色 */
   color: var(--text);
-  opacity: 0.6;
-  transition: opacity 0.2s ease;
 }
-.ygroup__link:hover {
-  opacity: 1;
-}
-/* 主文字：颜色继承整行的正文色，浓淡由 .ygroup__link 的 opacity 统一控制 */
+/* 主文字：静止用 --text，hover / 键盘聚焦提亮到 --ink；
+   不再用双层 opacity 相乘，保证摘要与日期在深黑背景上可正常扫读 */
 .ygroup__title {
   font-family: var(--sans);
   font-size: 1.18rem;
   font-weight: 500;
   line-height: 1.4;
-  color: inherit;
+  color: var(--text);
+  transition: color 0.2s ease;
 }
-/* 次要信息：颜色与标题一致，再自降一档透明度拉开层级 */
+/* 次要信息：静止用 --meta（对比度 ≥ 4.5:1），hover 时随标题一起提亮一档 */
 .ygroup__meta {
   margin-left: 14px;
   font-family: var(--sans);
   font-size: 0.82rem;
   font-weight: 500;
-  color: inherit;
-  opacity: 0.55;
+  color: var(--meta);
   letter-spacing: 0.01em;
   white-space: nowrap; /* 「Jul 23 · 1 min」作为整体，不拆行 */
+  transition: color 0.2s ease;
 }
 .ygroup__sep {
   margin: 0 0.55em;
-  opacity: 0.6;
+  opacity: 0.7;
 }
-/* 摘要：独占一行落在标题/元信息之下，沿用元信息那一档 opacity 拉开层级。
+/* 摘要：独占一行落在标题/元信息之下，与元信息同走 --meta → --text 阶梯。
    字号与行高取自 .archive-page-header__desc 的同一套（0.95rem + 继承 1.78），
    不新立一档。 */
 .ygroup__excerpt {
@@ -140,8 +136,18 @@
   font-family: var(--sans);
   font-size: 0.95rem;
   font-weight: 400;
-  color: inherit;
-  opacity: 0.55;
+  color: var(--meta);
+  transition: color 0.2s ease;
+}
+.ygroup__link:hover .ygroup__title,
+.ygroup__link:focus-visible .ygroup__title {
+  color: var(--ink);
+}
+.ygroup__link:hover .ygroup__meta,
+.ygroup__link:focus-visible .ygroup__meta,
+.ygroup__link:hover .ygroup__excerpt,
+.ygroup__link:focus-visible .ygroup__excerpt {
+  color: var(--text);
 }
 
 /* ---------- 响应式 ---------- */

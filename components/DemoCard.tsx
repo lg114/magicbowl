@@ -1,35 +1,33 @@
-export type DemoImage = {
-  src: string;
-  alt: string;
-};
+import Link from "next/link";
 
 type DemoCardProps = {
   name: string;
   desc: string;
   href?: string;
-  image?: DemoImage;
 };
 
-export default function DemoCard({ name, desc, href, image }: DemoCardProps) {
-  const className = `demo-item${image ? " demo-item--media" : ""}`;
+export default function DemoCard({ name, desc, href }: DemoCardProps) {
   const body = (
     <>
-      {image ? (
-        <span className="demo-item__media">
-          <img src={image.src} alt={image.alt} width={840} height={504} />
-        </span>
-      ) : null}
       <h2 className="demo-item__name">{name}</h2>
       <p className="demo-item__desc">{desc}</p>
     </>
   );
 
   if (!href) {
-    return <div className={className}>{body}</div>;
+    return <div className="demo-item">{body}</div>;
+  }
+
+  if (href.startsWith("/")) {
+    return (
+      <Link className="demo-item" href={href}>
+        {body}
+      </Link>
+    );
   }
 
   return (
-    <a className={className} href={href}>
+    <a className="demo-item" href={href} target="_blank" rel="noopener noreferrer">
       {body}
     </a>
   );
