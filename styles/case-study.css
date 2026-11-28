@@ -136,6 +136,15 @@
 .case-study__screenshot {
   margin: 0;
 }
+.case-study__shot-trigger {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+  border-radius: 8px;
+}
 .case-study__screenshot img,
 .case-study__screenshot video {
   width: 100%;
@@ -145,6 +154,10 @@
   /* 深色界面截图和页面同色，用更亮的描边把画面从背景里托出来。 */
   border: 1px solid var(--shot-frame);
   background: var(--bg-sunken);
+  transition: border-color 0.2s ease-out;
+}
+.case-study__shot-trigger:hover img {
+  border-color: var(--ink);
 }
 .case-study__screenshot figcaption {
   margin: 8px 0 0;
@@ -152,6 +165,116 @@
   font-size: 0.82rem;
   line-height: 1.5;
   color: var(--meta);
+}
+
+/* 原生 <dialog> 图片灯箱：top-layer 入场/退场过渡 + 滚动锁止（不改 html/body overflow） */
+dialog.lightbox {
+  margin: auto;
+  padding: 0;
+  max-width: min(94vw, 1280px);
+  max-height: 92dvh;
+  width: fit-content;
+  border: 1px solid var(--card-border-hi);
+  border-radius: 10px;
+  background: var(--bg-sunken);
+  color: var(--ink);
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 0.22s;
+  transition-timing-function: ease-out;
+  /* 独立声明，防止老浏览器整条丢弃 transition 简写 */
+  transition-behavior: allow-discrete;
+}
+@media (prefers-reduced-motion: no-preference) {
+  dialog.lightbox {
+    transform: scale(0.96);
+  }
+}
+dialog.lightbox:modal {
+  overscroll-behavior: contain;
+}
+dialog.lightbox[open]:where(:not([data-closing])) {
+  opacity: 1;
+  @starting-style {
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    transform: scale(1);
+    @starting-style {
+      transform: scale(0.96);
+    }
+  }
+}
+dialog.lightbox::backdrop {
+  /* ::backdrop 默认 overflow: visible 不是滚动容器，设为 hidden 才能让 overscroll-behavior 生效 */
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgba(0, 0, 0, 0);
+  backdrop-filter: blur(0px);
+  transition-property: background-color, backdrop-filter, display, overlay;
+  transition-duration: 0.22s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+dialog.lightbox[open]:where(:not([data-closing]))::backdrop {
+  background-color: rgba(0, 0, 0, 0.78);
+  backdrop-filter: blur(4px);
+  @starting-style {
+    background-color: rgba(0, 0, 0, 0);
+    backdrop-filter: blur(0px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog.lightbox,
+  dialog.lightbox::backdrop {
+    transition-duration: 0.1s;
+  }
+}
+
+.lightbox__frame {
+  display: flex;
+  flex-direction: column;
+  max-height: 92dvh;
+}
+.lightbox__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+}
+.lightbox__caption {
+  font-family: var(--sans);
+  font-size: 0.85rem;
+  color: var(--text);
+}
+.lightbox__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--card-border);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+.lightbox__close:hover {
+  color: var(--ink);
+  border-color: var(--card-border-hi);
+}
+.lightbox__img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: calc(92dvh - 50px);
+  height: auto;
+  object-fit: contain;
 }
 
 /* GitHub 链接 */

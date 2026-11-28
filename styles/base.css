@@ -67,3 +67,15 @@ main {
   position: relative;
   z-index: 2;
 }
+
+/* 跨页平滑过渡（原生 View Transitions，仅在未开启减弱动态效果时启用） */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.18s;
+    animation-timing-function: ease-out;
+  }
+}

@@ -51,32 +51,6 @@
   padding-top: 40px;
   justify-content: center;
 }
-/* 顶部大水印 */
-.projects__watermark {
-  position: absolute;
-  top: -80px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 0;
-  font-family: var(--sans);
-  font-size: 128px;
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: -0.03em;
-  background-image: linear-gradient(
-    to bottom,
-    rgba(237, 237, 237, 0.35),
-    rgba(237, 237, 237, 0.03)
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  pointer-events: none;
-  user-select: none;
-  white-space: nowrap;
-  max-width: 100vw;
-  overflow: hidden;
-}
 
 /* 单个项目：名字 + 一句说明。静止时全亮（原先 0.6 会把整行洗淡），
    hover 只加一层淡底。 */
@@ -130,9 +104,5 @@
   .projects-list {
     grid-template-columns: 1fr;
     gap: 12px;
-  }
-  .projects__watermark {
-    font-size: 56px;
-    top: -40px;
   }
 }

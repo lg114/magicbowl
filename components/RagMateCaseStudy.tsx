@@ -1,6 +1,31 @@
 import Link from "next/link";
 import { ragmateCaseStudy } from "../lib/case-studies";
 import { siteConfig } from "../lib/site";
+import CaseStudyLightbox, { type LightboxShot } from "./CaseStudyLightbox";
+
+const RAGMATE_SHOTS: LightboxShot[] = [
+  {
+    src: "/demo/ragmate/chat.webp",
+    alt: "RagMate chat answer listing the four NIST SP 800-218 SSDF practice groups, with numbered citation bubbles and source cards that name the PDF and page.",
+    caption: "Chat interface with citation bubbles",
+    width: 1440,
+    height: 1005,
+  },
+  {
+    src: "/demo/ragmate/documents.webp",
+    alt: "RagMate document panel listing three ingested NIST PDFs, each marked ingested with its chunk count.",
+    caption: "Document management panel",
+    width: 1440,
+    height: 424,
+  },
+  {
+    src: "/demo/ragmate/retrieval.webp",
+    alt: "RagMate retrieval details expanded, showing candidate chunks with reranker scores, the score threshold, and how many candidates were filtered out.",
+    caption: "Retrieval details (debug view)",
+    width: 1440,
+    height: 2054,
+  },
+];
 
 // RagMate 案例正文。唯一入口 /demo/ragmate；/projects/ragmate 只是跳回来的旧链接。
 // 全页英文，标在 main 上一次性覆盖，免得读屏沿用 <html lang="zh-CN"> 的中文音库。
@@ -97,35 +122,7 @@ export default function RagMateCaseStudy({
 
         <section className="case-study__section">
           <h2 className="case-study__section-title">Screenshots</h2>
-          <div className="case-study__screenshots">
-            <figure className="case-study__screenshot">
-              <img
-                src="/demo/ragmate/chat.webp"
-                alt="RagMate chat answer listing the four NIST SP 800-218 SSDF practice groups, with numbered citation bubbles and source cards that name the PDF and page."
-                width={1440}
-                height={1005}
-              />
-              <figcaption>Chat interface with citation bubbles</figcaption>
-            </figure>
-            <figure className="case-study__screenshot">
-              <img
-                src="/demo/ragmate/documents.webp"
-                alt="RagMate document panel listing three ingested NIST PDFs, each marked ingested with its chunk count."
-                width={1440}
-                height={424}
-              />
-              <figcaption>Document management panel</figcaption>
-            </figure>
-            <figure className="case-study__screenshot">
-              <img
-                src="/demo/ragmate/retrieval.webp"
-                alt="RagMate retrieval details expanded, showing candidate chunks with reranker scores, the score threshold, and how many candidates were filtered out."
-                width={1440}
-                height={2054}
-              />
-              <figcaption>Retrieval details (debug view)</figcaption>
-            </figure>
-          </div>
+          <CaseStudyLightbox shots={RAGMATE_SHOTS} />
         </section>
 
         <section className="case-study__section">

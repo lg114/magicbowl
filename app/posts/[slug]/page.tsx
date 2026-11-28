@@ -69,7 +69,6 @@ export default async function PostPage({
 
   return (
     <>
-      <TableOfContents headings={post.headings} />
       <ReadingProgress />
       <CodeBlockTools />
       <main className="post-wrap">
@@ -99,6 +98,8 @@ export default async function PostPage({
               <span>{post.readingTime} min</span>
             </p>
           </header>
+
+          <TableOfContents headings={post.headings} />
 
           <div
             className="post__body"

@@ -1,20 +1,20 @@
 /* ============================================================
    MagicBowl — 全局样式入口（globals）
-   原单文件 globals.css 已按区块拆分为模块化文件，此处仅做 @import 聚合。
-   类名与前缀隔离方式完全不变（非 CSS Modules 哈希）。
-   导入顺序即层叠顺序：令牌 → 基础 → 固定UI → 首页 → 归档 → 文章 →
-   响应式 → 404 → 项目 → 页脚。
+   使用 CSS Cascade Layers (@layer) 显式声明层叠优先级，
+   不再隐式依赖 @import 顺序。
    ============================================================ */
 
-@import "./tokens.css";
-@import "./base.css";
-@import "./chrome.css";
-@import "./home.css";
-@import "./archive.css";
-@import "./post.css";
-@import "./responsive.css";
-@import "./notfound.css";
-@import "./projects.css";
-@import "./demo.css";
-@import "./case-study.css";
-@import "./footer.css";
+@layer tokens, base, chrome, pages, responsive;
+
+@import "./tokens.css" layer(tokens);
+@import "./base.css" layer(base);
+@import "./chrome.css" layer(chrome);
+@import "./home.css" layer(pages);
+@import "./archive.css" layer(pages);
+@import "./post.css" layer(pages);
+@import "./notfound.css" layer(pages);
+@import "./projects.css" layer(pages);
+@import "./demo.css" layer(pages);
+@import "./case-study.css" layer(pages);
+@import "./footer.css" layer(pages);
+@import "./responsive.css" layer(responsive);

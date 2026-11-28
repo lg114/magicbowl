@@ -15,33 +15,6 @@
   margin-bottom: 64px;
 }
 
-/* 顶部水印 */
-.demo__watermark {
-  position: absolute;
-  top: -80px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 0;
-  font-family: var(--sans);
-  font-size: 128px;
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: -0.03em;
-  background-image: linear-gradient(
-    to bottom,
-    rgba(242, 242, 242, 0.35),
-    rgba(242, 242, 242, 0.03)
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  pointer-events: none;
-  user-select: none;
-  white-space: nowrap;
-  max-width: 100vw;
-  overflow: hidden;
-}
-
 /* 演示列表：三列网格 */
 .demo-list {
   position: relative;
@@ -122,9 +95,5 @@
   .demo-list {
     grid-template-columns: 1fr;
     gap: 12px;
-  }
-  .demo__watermark {
-    font-size: 56px;
-    top: -40px;
   }
 }

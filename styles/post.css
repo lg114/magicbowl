@@ -251,23 +251,89 @@
   color: var(--ink);
   border-left-color: var(--card-border-hi);
 }
-/* 宽屏才显示目录：窄屏左侧没空间 */
+/* 宽屏才显示左侧固定目录，窄屏切换为正文顶部折叠目录 */
+.toc-mobile {
+  display: none;
+}
 @media (max-width: 1200px) {
   .toc {
     display: none;
   }
+  .toc-mobile {
+    display: block;
+    width: 100%;
+    margin: 28px 0 0;
+    border: 1px solid var(--card-border);
+    border-radius: 6px;
+    background: var(--bg-sunken);
+  }
+  .toc-mobile__summary {
+    cursor: pointer;
+    list-style: none;
+    padding: 10px 14px;
+    font-family: var(--sans);
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--deep);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .toc-mobile__summary::-webkit-details-marker {
+    display: none;
+  }
+  .toc-mobile__summary::after {
+    content: "+";
+    color: var(--meta);
+    font-weight: 400;
+    transition: transform 0.2s ease;
+  }
+  .toc-mobile[open] .toc-mobile__summary::after {
+    content: "−";
+  }
+  .toc-mobile__nav {
+    padding: 4px 10px 12px;
+    border-top: 1px solid var(--line);
+  }
 }
 
+/* ---- 阅读进度条：2px 发丝线，纯 CSS 滚动驱动（transform: scaleX），不支持的浏览器降级由 JS 更新 scaleX ---- */
+@keyframes reading-progress-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
 
-/* ---- 阅读进度条：2px 发丝线，JS 在无滚动条时藏起它 ---- */
 .reading-progress {
   position: fixed;
   top: 0;
   left: 0;
   z-index: 100;
   height: 2px;
-  width: 0;
+  width: 100%;
   background: var(--deep);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .reading-progress {
+      animation: reading-progress-grow auto linear;
+      /* 必须放在 animation 简写之后，防止简写重置 timeline */
+      animation-timeline: scroll(root block);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reading-progress {
+    display: none;
+  }
 }
 
 /* ---- 目录隐形化：平时极淡，hover / 键盘聚焦时显形；当前章节描边标记 ---- */

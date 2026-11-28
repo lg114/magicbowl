@@ -87,6 +87,14 @@ async function applyMdxTransforms(html: string): Promise<string> {
   html = html.replace(/<blockquote>/gi, '<blockquote class="post__quote">');
   html = html.replace(/<pre>/gi, '<pre class="post__codeblock">');
 
+  // 构建期包裹代码块与语言/复制工具栏，避免客户端 useEffect 搬运 DOM 引起 CLS
+  html = html.replace(/<pre([^>]*)>([\s\S]*?)<\/pre>/gi, (whole, attrs: string) => {
+    const langMatch = attrs.match(/\bdata-language="([^"]+)"/i);
+    const lang = langMatch ? langMatch[1] : "";
+    const langHtml = lang ? `<span class="codeblock__lang">${lang}</span>` : "";
+    return `<div class="codeblock">${whole}<div class="codeblock__bar">${langHtml}<button type="button" class="codeblock__copy">Copy</button><span class="sr-only" role="status"></span></div></div>`;
+  });
+
   html = await optimizeImages(html);
 
   return html;
