@@ -2,17 +2,42 @@
 
 import { useEffect } from "react";
 
-// 代码块工具栏与容器已在构建期（scripts/generate-posts.ts）输出，
-// 客户端仅做单点事件委托处理复制交互，无 DOM 搬运、零 CLS。
+// 正文交互事件委托：
+// 1) 代码块复制按钮（工具栏已在构建期输出，零 DOM 搬运、零 CLS）
+// 2) 章节标题锚点 `#` 点击复制当前小节完整链接并轻闪 ✓ 反馈
 export default function CodeBlockTools() {
   useEffect(() => {
     const body = document.querySelector<HTMLElement>(".post__body");
     if (!body) return;
 
-    const timers = new WeakMap<HTMLButtonElement, number>();
+    const timers = new WeakMap<HTMLElement, number>();
 
     const onClick = async (event: MouseEvent) => {
       const target = event.target as HTMLElement | null;
+
+      const anchor = target?.closest<HTMLAnchorElement>("a.post__heading-anchor");
+      if (anchor) {
+        const href = anchor.getAttribute("href");
+        if (href?.startsWith("#")) {
+          const url = `${window.location.origin}${window.location.pathname}${href}`;
+          try {
+            await navigator.clipboard.writeText(url);
+            const prevTimer = timers.get(anchor);
+            if (prevTimer !== undefined) window.clearTimeout(prevTimer);
+            anchor.textContent = "✓";
+            anchor.classList.add("is-copied");
+            const nextTimer = window.setTimeout(() => {
+              anchor.textContent = "#";
+              anchor.classList.remove("is-copied");
+            }, 1200);
+            timers.set(anchor, nextTimer);
+          } catch {
+            // 剪贴板不可用时静默保留原生锚点跳转
+          }
+        }
+        return;
+      }
+
       const button = target?.closest<HTMLButtonElement>("button.codeblock__copy");
       if (!button) return;
 

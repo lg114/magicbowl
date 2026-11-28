@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "../styles/globals.css";
 import { siteConfig } from "../lib/site";
@@ -7,6 +7,13 @@ import Brand from "../components/Brand";
 import Footer from "../components/Footer";
 
 const inter = Inter({ subsets: ["latin"], display: "swap", variable: "--font-inter" });
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#050505",
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
@@ -53,7 +60,6 @@ export default function RootLayout({
     <html lang="zh-CN">
         <head>
           <link rel="alternate" type="application/rss+xml" title="MagicBowl RSS" href="/feed.xml" />
-          <meta name="theme-color" content="#050505" />
           <script dangerouslySetInnerHTML={{ __html: swRegisterScript }} />
         </head>
       <body className={`${inter.className} ${inter.variable}`}>

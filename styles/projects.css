@@ -71,6 +71,9 @@
   background: rgba(136, 136, 136, 0.067);
 }
 .project-item__name {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
   font-family: var(--sans);
   font-size: 0.95rem;
   font-weight: 600;
@@ -80,6 +83,19 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+.project-item__ext {
+  font-size: 0.8em;
+  font-weight: 400;
+  color: var(--meta);
+  opacity: 0.45;
+  transition: opacity 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+.project-item:hover .project-item__ext,
+.project-item:focus-visible .project-item__ext {
+  color: var(--ink);
+  opacity: 0.9;
+  transform: translate(1px, -1px);
 }
 .project-item__desc {
   margin: 0;

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getPostBySlug, getPostSlugs } from "../../../lib/posts";
+import { getAllPosts, getPostBySlug, getPostSlugs } from "../../../lib/posts";
 import { siteConfig } from "../../../lib/site";
 import { formatMonthDay } from "../../../types/post";
 import TableOfContents from "../../../components/TableOfContents";
@@ -66,6 +66,11 @@ export default async function PostPage({
   if (!post) notFound();
   const postUrl = `${siteConfig.url}/posts/${slug}`;
   const ogImage = `/api/og?slug=${encodeURIComponent(slug)}`;
+  const allPosts = getAllPosts();
+  const idx = allPosts.findIndex((p) => p.slug === slug);
+  // 列表按时间倒序：idx + 1 是更早的上一篇，idx - 1 是更新的下一篇
+  const prevPost = idx >= 0 ? allPosts[idx + 1] ?? null : null;
+  const nextPost = idx > 0 ? allPosts[idx - 1] ?? null : null;
 
   return (
     <>
@@ -105,6 +110,26 @@ export default async function PostPage({
             className="post__body"
             dangerouslySetInnerHTML={{ __html: post.html }}
           />
+
+          {(prevPost || nextPost) && (
+            <nav className="post__nav" aria-label="文章导航">
+              {prevPost && (
+                <Link href={`/posts/${prevPost.slug}`} className="post__nav-item">
+                  <span className="post__nav-label">← 上一篇</span>
+                  <span className="post__nav-title">{prevPost.title}</span>
+                </Link>
+              )}
+              {nextPost && (
+                <Link
+                  href={`/posts/${nextPost.slug}`}
+                  className="post__nav-item post__nav-item--next"
+                >
+                  <span className="post__nav-label">下一篇 →</span>
+                  <span className="post__nav-title">{nextPost.title}</span>
+                </Link>
+              )}
+            </nav>
+          )}
 
           <Link href="/posts" className="post__back">
             ← Back
