@@ -71,7 +71,7 @@
   top: 0;
   left: -16px;
   right: -16px;
-  z-index: 0;
+  z-index: 1;
   border-radius: 10px;
   background: color-mix(in oklab, var(--ink) 4.2%, transparent);
   border: 1px solid color-mix(in oklab, var(--accent) 14%, transparent);
@@ -122,18 +122,21 @@
   font-size: 126px;
   font-weight: 700;
   letter-spacing: -4px;
-  fill: transparent;
+  /* Inter 可变字体的数字 4 由两条重叠路径拼成，透明填充会把内部交叉线透出来。
+     用 paint-order: stroke fill + 与底色同色的实心 fill 盖掉内半边描边，
+     只留干净利落的外轮廓与中间镂空三角（3px 描边盖掉内半边后恰好呈 1.5px）。 */
+  fill: var(--bg);
   stroke: var(--ink);
-  stroke-opacity: 0.12;
-  stroke-width: 1.5;
+  stroke-opacity: 0.14;
+  stroke-width: 3;
   stroke-linejoin: round;
-  paint-order: stroke;
+  paint-order: stroke fill;
 }
 
 /* ---------- 文章列表 ---------- */
 .ygroup__list {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   margin: 0;
   padding: 0;
   list-style: none;
