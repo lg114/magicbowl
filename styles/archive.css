@@ -1,16 +1,19 @@
 /* ============================================================
-   MagicBowl — 文章归档页（书目年表两栏时间线）
-   桌面端：左侧安静的年份列 + 右侧文章列表；窄屏自然折为单栏年份小节。
+   MagicBowl — 文章归档页（大号描边年份水印 + 磁吸滑行高亮条）
    ============================================================ */
 
-/* ---------- 共用：页面标题区（文章 / 项目 两页严格统一左对齐与衬线标题） ---------- */
+/* ---------- 共用：页面标题区 ---------- */
 .archive-page-header {
   margin-bottom: 44px;
 }
 
+.archive-page-header--center {
+  text-align: center;
+}
+
 .archive-page-header__title {
   font-family: var(--serif);
-  font-size: 2.1rem;
+  font-size: 2.2rem;
   font-weight: 600;
   color: var(--ink);
   line-height: 1.2;
@@ -45,7 +48,7 @@
 .blog {
   position: relative;
   z-index: 2;
-  padding: var(--page-top) 24px 88px;
+  padding: var(--page-top) 24px 100px;
 }
 
 .blog__inner {
@@ -54,51 +57,100 @@
   margin: 0 auto;
 }
 
-/* ---------- 书目年表时间线 ---------- */
-.timeline {
-  border-top: 1px solid var(--line);
+.blog .archive-page-header {
+  margin-bottom: 60px;
 }
 
+/* ---------- 磁吸滑行高亮层 ---------- */
+.timeline {
+  position: relative;
+}
+
+.timeline__glide {
+  position: absolute;
+  top: 0;
+  left: -16px;
+  right: -16px;
+  z-index: 0;
+  border-radius: 10px;
+  background: color-mix(in oklab, var(--ink) 4.2%, transparent);
+  border: 1px solid color-mix(in oklab, var(--accent) 14%, transparent);
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, height;
+  transition: opacity 0.22s ease;
+}
+
+.timeline__glide[data-ready="true"] {
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      transform 0.36s cubic-bezier(0.22, 1.15, 0.36, 1),
+      height 0.28s cubic-bezier(0.22, 1.15, 0.36, 1),
+      opacity 0.22s ease;
+  }
+}
+
+.timeline__glide[data-visible="true"] {
+  opacity: 1;
+}
+
+/* ---------- 年份分组 + 大号描边水印 ---------- */
 .ygroup {
-  display: grid;
-  grid-template-columns: 76px minmax(0, 1fr);
-  gap: 0 28px;
-  align-items: start;
-  padding: 32px 0;
+  position: relative;
+  /* 留足顶部空间：让 2026 / 2024 描边完整悬在第一行中文标题上方，不再压乱汉字笔画 */
+  padding-top: 84px;
 }
 
 .ygroup + .ygroup {
-  border-top: 1px solid var(--line);
+  margin-top: 72px;
 }
 
-/* 左侧年份：等宽数字对齐，克制不抢标题 */
-.ygroup__year {
-  margin: 0;
-  padding-top: 3px;
+.ygroup__watermark {
+  position: absolute;
+  top: -22px;
+  left: -10px;
+  z-index: 0;
+  width: 330px;
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+  overflow: visible;
+}
+
+.ygroup__watermark text {
   font-family: var(--sans);
-  font-size: 0.92rem;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.02em;
-  color: var(--meta);
-  line-height: 1.5;
+  font-size: 126px;
+  font-weight: 700;
+  letter-spacing: -4px;
+  fill: transparent;
+  stroke: var(--ink);
+  stroke-opacity: 0.12;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  paint-order: stroke;
 }
 
 /* ---------- 文章列表 ---------- */
 .ygroup__list {
+  position: relative;
+  z-index: 1;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .ygroup__item + .ygroup__item {
-  margin-top: 28px;
+  margin-top: 10px;
 }
 
 .ygroup__link {
+  position: relative;
   display: block;
+  padding: 12px 0;
   text-decoration: none;
   color: var(--text);
+  border-radius: 10px;
+  transition: color 0.2s ease;
 }
 
 .ygroup__head {
@@ -110,11 +162,14 @@
 
 .ygroup__title {
   font-family: var(--sans);
-  font-size: 1.12rem;
+  font-size: 1.15rem;
   font-weight: 500;
   line-height: 1.45;
   color: var(--deep);
   transition: color 0.2s ease;
+  @media (prefers-reduced-motion: no-preference) {
+    transition: color 0.2s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  }
 }
 
 .ygroup__meta {
@@ -145,6 +200,9 @@
 .ygroup__link:hover .ygroup__title,
 .ygroup__link:focus-visible .ygroup__title {
   color: var(--ink);
+  @media (prefers-reduced-motion: no-preference) {
+    transform: translateX(3px);
+  }
 }
 
 .ygroup__link:hover .ygroup__meta,
@@ -157,22 +215,28 @@
 /* ---------- 响应式 ---------- */
 @media (max-width: 680px) {
   .blog {
-    padding: var(--page-top) 20px 72px;
+    padding: var(--page-top) 20px 80px;
   }
-  .archive-page-header {
-    margin-bottom: 32px;
+  .blog .archive-page-header {
+    margin-bottom: 42px;
+  }
+  .timeline__glide {
+    left: -10px;
+    right: -10px;
   }
   .ygroup {
-    grid-template-columns: 1fr;
-    gap: 16px;
-    padding: 26px 0;
+    padding-top: 58px;
   }
-  .ygroup__year {
-    padding-top: 0;
-    font-size: 0.86rem;
+  .ygroup + .ygroup {
+    margin-top: 52px;
   }
-  .ygroup__item + .ygroup__item {
-    margin-top: 24px;
+  .ygroup__watermark {
+    top: -16px;
+    left: -6px;
+    width: 220px;
+  }
+  .ygroup__watermark text {
+    stroke-opacity: 0.15;
   }
   .ygroup__title {
     font-size: 1.06rem;
@@ -180,6 +244,14 @@
 }
 
 @media (max-width: 480px) {
+  .ygroup {
+    padding-top: 46px;
+  }
+  .ygroup__watermark {
+    top: -12px;
+    left: -4px;
+    width: 175px;
+  }
   .ygroup__title {
     font-size: 1.02rem;
   }

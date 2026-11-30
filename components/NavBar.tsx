@@ -5,8 +5,7 @@ import { usePathname } from "next/navigation";
 import { siteConfig } from "../lib/site";
 import { useLocale } from "./LocaleProvider";
 
-// 右上角导航：站内栏目支持中英切换，通过极淡竖线与站外图标和语言切换键区隔；
-// 在文章详情页（/posts/[slug]）保持「文章 / Blog」高亮，不丢失位置感。
+// 右上角导航：带弹簧微动效的站内导航 + 外链图标 + 机械拨片手感的「中 / EN」滑块切换
 function SocialIcon({ kind }: { kind: "github" | "x" }) {
   if (kind === "github") {
     return (
@@ -79,11 +78,18 @@ export default function NavBar() {
         </Link>
         <button
           type="button"
-          className="nav__lang"
+          className="lang-switch"
+          data-locale={locale}
           onClick={toggleLocale}
           aria-label={locale === "zh" ? "Switch to English" : "切换到中文"}
         >
-          {locale === "zh" ? "EN" : "中"}
+          <span className="lang-switch__thumb" aria-hidden="true" />
+          <span className="lang-switch__opt" data-active={locale === "zh"}>
+            中
+          </span>
+          <span className="lang-switch__opt" data-active={locale === "en"}>
+            EN
+          </span>
         </button>
       </div>
     </nav>

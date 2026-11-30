@@ -21,6 +21,7 @@ export const siteConfig = {
       desc: "本地优先的演示文稿工作台，从原始资料生成可溯源大纲，按真实字体校验排版并导出可编辑 PPTX 与 PDF。",
       descEn: "Local-first workbench turning source materials into editable PowerPoint decks with traceable outlines and real-font overflow checks.",
       stack: "Python · Next.js · PPTX",
+      glyph: "draftboard",
       repo: "https://github.com/lg114/draftboard",
     },
     {
@@ -28,6 +29,7 @@ export const siteConfig = {
       desc: "可自部署的 RAG 问答系统，支持混合检索、重排与来源引用。",
       descEn: "Self-hosted RAG system with hybrid retrieval, reranking, and cited answers.",
       stack: "Python · RAG",
+      glyph: "ragmate",
       repo: "https://github.com/lg114/RagMate",
     },
     {
@@ -35,6 +37,7 @@ export const siteConfig = {
       desc: "我正在写字和放作品的地方，基于 Next.js 与 TypeScript 搭建。",
       descEn: "My personal site for writing and projects, built with Next.js and TypeScript.",
       stack: "Next.js · TypeScript",
+      glyph: "magicbowl",
       repo: "https://github.com/lg114/magicbowl",
     },
     {
@@ -42,6 +45,7 @@ export const siteConfig = {
       desc: "AI 编程记录归档工具，自动同步并整理 Claude Code 的对话历史。",
       descEn: "AI coding history collector that auto-syncs Claude Code conversations.",
       stack: "CLI · AI Workflow",
+      glyph: "bagger",
       repo: "https://github.com/lg114/bagger",
     },
     {
@@ -49,6 +53,7 @@ export const siteConfig = {
       desc: "为 DSH Web 右侧边栏补上的原生 Markdown 编辑与实时预览标签页。",
       descEn: "Native Markdown editor and live preview tab for the DSH Web right sidebar.",
       stack: "TypeScript · Web",
+      glyph: "markdown",
       repo: "https://github.com/lg114/dsh-md-live",
     },
   ] satisfies Project[],

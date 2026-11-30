@@ -87,4 +87,9 @@
     width: 17px;
     height: 17px;
   }
+  .lang-switch {
+    min-inline-size: 52px;
+    min-block-size: 26px;
+    margin-left: 2px;
+  }
 }

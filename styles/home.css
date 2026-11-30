@@ -9,13 +9,25 @@
   padding: var(--page-top) 24px 64px;
 }
 
+/* 交互式引力点阵背景：固定铺满视口底层，不拦截文字选择与链接点击 */
+.dot-field {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
 .intro__inner {
+  position: relative;
+  z-index: 1;
   width: 100%;
   max-width: var(--content-width);
   margin: 0 auto;
   text-align: left;
-  opacity: 0;
-  animation: fadeUp 0.6s ease 0.1s both;
+  @media (prefers-reduced-motion: no-preference) {
+    opacity: 0;
+    animation: fadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+  }
 }
 
 /* 开场句：用中文衬线体 + 明确字号拉开视觉锚点，不再和正文平起平坐 */
