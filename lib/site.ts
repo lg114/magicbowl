@@ -17,6 +17,13 @@ export const siteConfig = {
   ],
   projects: [
     {
+      name: "Draftboard",
+      desc: "本地优先的演示文稿工作台，从原始资料生成可溯源大纲，按真实字体校验排版并导出可编辑 PPTX 与 PDF。",
+      descEn: "Local-first workbench turning source materials into editable PowerPoint decks with traceable outlines and real-font overflow checks.",
+      stack: "Python · Next.js · PPTX",
+      repo: "https://github.com/lg114/draftboard",
+    },
+    {
       name: "RagMate",
       desc: "可自部署的 RAG 问答系统，支持混合检索、重排与来源引用。",
       descEn: "Self-hosted RAG system with hybrid retrieval, reranking, and cited answers.",
