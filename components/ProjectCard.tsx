@@ -12,9 +12,21 @@ export default function ProjectCard({ project }: { project: Project }) {
       <div className="project-item__head">
         <h2 className="project-item__name">{project.name}</h2>
         {project.repo && (
-          <span className="project-item__ext" aria-hidden="true">
-            ↗
-          </span>
+          <svg
+            className="project-item__ext"
+            viewBox="0 0 16 16"
+            width="14"
+            height="14"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d="M4.5 11.5L11.5 4.5M5.5 4.5h6v6" />
+          </svg>
         )}
       </div>
       <p className="project-item__desc">{desc}</p>

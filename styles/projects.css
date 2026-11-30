@@ -46,7 +46,7 @@
 
 .project-item__head {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 10px;
 }
@@ -60,10 +60,12 @@
   margin: 0;
 }
 
-/* 外链箭头静止保持可读，hover 转向暖砂色并轻移 */
+/* 外链箭头：用内联 SVG 替代 Unicode ↗，彻底避免 iOS / Android 把它劫持成彩色方形 Emoji */
 .project-item__ext {
-  font-size: 0.88rem;
-  font-weight: 400;
+  display: block;
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
   color: var(--meta);
   transition: color 0.2s ease, transform 0.2s ease;
 }
