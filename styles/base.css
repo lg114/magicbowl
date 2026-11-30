@@ -57,7 +57,8 @@ body {
 
 /* 主内容容器撑满剩余高度：短页面（首页 / 项目 / 404）让页脚安静落在首屏底，
    不产生多余的几十像素溢出滚动；长页面（归档 / 文章）随内容自然向下延展。 */
-#main-content {
+#main-content,
+.route-shell {
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -69,7 +70,36 @@ main {
   flex: 1;
 }
 
-/* 跨页平滑过渡（原生 View Transitions，仅在未开启减弱动态效果时启用） */
+/* 全站统一的正文切入过渡（配合 app/template.tsx 每次路由切换触发）：
+   只作用于内容块本身、不包住 position: fixed 的点阵/目录/进度条，
+   且用 backwards（不用 forwards），动画结束后彻底释放 translate，不留下层叠副作用。 */
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :where(
+    .intro__inner,
+    .blog__inner,
+    .projects__inner,
+    .post__header,
+    .post__body,
+    .post__nav,
+    .post__back,
+    .notfound__inner
+  ) {
+    animation: pageEnter 0.38s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+}
+
+/* 跨文档整页跳转过渡（MPA 渐进增强，SPA 软切由上方 pageEnter 承接） */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition {
     navigation: auto;
@@ -78,5 +108,13 @@ main {
   ::view-transition-new(root) {
     animation-duration: 0.18s;
     animation-timing-function: ease-out;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }
