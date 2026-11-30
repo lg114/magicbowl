@@ -92,7 +92,7 @@ async function applyMdxTransforms(html: string): Promise<string> {
     const langMatch = attrs.match(/\bdata-language="([^"]+)"/i);
     const lang = langMatch ? langMatch[1] : "";
     const langHtml = lang ? `<span class="codeblock__lang">${lang}</span>` : "";
-    return `<div class="codeblock">${whole}<div class="codeblock__bar">${langHtml}<button type="button" class="codeblock__copy">Copy</button><span class="sr-only" role="status"></span></div></div>`;
+    return `<div class="codeblock">${whole}<div class="codeblock__bar">${langHtml}<button type="button" class="codeblock__copy">复制</button><span class="sr-only" role="status"></span></div></div>`;
   });
 
   html = await optimizeImages(html);

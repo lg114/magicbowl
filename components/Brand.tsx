@@ -1,11 +1,17 @@
-import Link from "next/link";
+"use client";
 
-// 左上角站点标识：G/C 单笔画 monogram，整块即「回到首页」链接。
-// 首次进站时用 stroke-dashoffset 自绘一次（pathLength="1" 把路径长度归一化），
-// 站内切页不再反复重播，避免分散对正文的注意力；去掉 usePathname 后回归纯服务端组件。
+import Link from "next/link";
+import { useLocale } from "./LocaleProvider";
+
+// 左上角站点标识：G/C 单笔画 monogram，整块即「返回首页」链接。
 export default function Brand() {
+  const { locale } = useLocale();
   return (
-    <Link className="brand" href="/" aria-label="Back to home">
+    <Link
+      className="brand"
+      href="/"
+      aria-label={locale === "en" ? "Back to home" : "返回首页"}
+    >
       <svg
         className="brand__mark"
         viewBox="0 0 250 360"

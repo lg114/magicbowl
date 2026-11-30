@@ -1,103 +1,92 @@
 /* ============================================================
    MagicBowl — 文章详情页 /posts/[slug]
-   单栏阅读：居中、无面板、无侧边目录，正文是唯一主角
+   单栏阅读：暖炭墨底色 + 衬线标题与引文 + 书籍感分隔符
    ============================================================ */
 
 .post-wrap {
   position: relative;
   z-index: 2;
-  padding: var(--page-top) 24px 120px;
+  padding: var(--page-top) 24px 96px;
 }
 
-/* 阅读栏：720px 是中文长文的舒适行长（约 35–40 字/行）。
-   不加背景与边框——纯黑上直接排字，留白就是容器。 */
 .post {
   width: 100%;
   max-width: 720px;
   margin: 0 auto;
 }
 
-/* 底部返回链接：读完文章后回到归档，低调收尾——与导航同一套透明度做法：
-   正文色平时打五折，hover 变实，不换颜色 */
+/* 底部返回链接：达标 --meta 对比度，hover 提亮到 --ink */
 .post__back {
   display: inline-block;
-  margin-top: 72px;
+  margin-top: 44px;
   font-family: var(--sans);
   font-size: 0.9rem;
-  color: var(--text);
-  opacity: 0.5;
+  color: var(--meta);
   text-decoration: none;
-  transition: opacity 0.2s ease;
+  transition: color 0.2s ease;
 }
 .post__back:hover {
-  opacity: 1;
+  color: var(--ink);
 }
 
-/* 标题：整页视觉权重最高 */
+/* 标题：中文衬线体，给随笔和长文建立沉静的书卷气 */
 .post__title {
-  font-family: var(--sans);
-  font-size: 2rem;
+  font-family: var(--serif);
+  font-size: 2.05rem;
   font-weight: 600;
-  line-height: 1.25;
-  letter-spacing: -0.01em;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
   color: var(--ink);
   margin: 0;
   text-wrap: balance;
 }
 
-/* 元信息：日期 + 阅读时长，紧跟标题下方——与导航同一套透明度做法：
-   正文色打五折贴紧标题，不再单独用 --meta 灰 */
+/* 元信息：完整年月日 + 阅读时长，使用达标 --meta 而非 opacity 降暗 */
 .post__meta {
   display: flex;
   align-items: baseline;
   gap: 0.55em;
-  margin: 4px 0 0;
+  margin: 12px 0 0;
   font-family: var(--sans);
-  font-size: 1rem;
+  font-size: 0.92rem;
   font-weight: 400;
-  color: var(--text);
-  opacity: 0.5;
-}
-.post__meta-sep {
-  opacity: 0.6;
+  font-variant-numeric: tabular-nums;
+  color: var(--meta);
 }
 
-/* ---- 正文排版 ----
-   行高取 1.75 而不是 1.5：汉字没有西文的升降部缓冲，1.5 在中文长文里偏挤，
-   1.7–1.8 才是中文的舒适区。段距 1.5em 与之配合，保证"留白充足"。 */
+/* ---- 正文排版 ---- */
 .post__body {
-  margin-top: 52px;
+  margin-top: 48px;
   color: var(--text);
   font-size: 1.06rem;
-  line-height: 1.75;
+  line-height: 1.82;
 }
 .post__body p {
-  margin: 0 0 1.5em;
+  margin: 0 0 1.55em;
 }
 
-/* 强调：灰阶梯中间档（--deep）+ 600，不靠近白或彩色 */
 .post__body strong,
 .post__body b {
   color: var(--deep);
   font-weight: 600;
 }
 
-/* 斜体：借 antfu 的做法——em 走衬线体，提亮一档，字号微放大 */
+/* 斜体强调：不再强切宋体（避免 Windows 小字号 SimSun 发虚锯齿） */
 .post__body em {
-  font-family: var(--serif);
   color: var(--deep);
-  font-size: 1.05em;
+  font-style: italic;
 }
 
-/* 章节标题：靠字号 + 字重 + 大间距分隔，不靠装饰线 */
+/* 章节标题：h2 走衬线呼应主标题，h3 走利落无衬线 */
 .post__body h2 {
   position: relative;
   scroll-margin-top: 96px;
-  font-size: 1.5rem;
+  font-family: var(--serif);
+  font-size: 1.48rem;
   font-weight: 600;
-  line-height: 1.35;
-  color: var(--deep);
-  margin: 2.6em 0 0.7em;
+  line-height: 1.38;
+  color: var(--ink);
+  margin: 2.6em 0 0.75em;
   text-wrap: balance;
 }
 .post__body h3 {
@@ -105,9 +94,9 @@
   scroll-margin-top: 96px;
   font-size: 1.15rem;
   font-weight: 600;
-  line-height: 1.4;
+  line-height: 1.45;
   color: var(--deep);
-  margin: 1.9em 0 0.5em;
+  margin: 1.9em 0 0.55em;
   text-wrap: balance;
 }
 
@@ -115,6 +104,7 @@
 .post__heading-anchor {
   position: absolute;
   right: calc(100% + 10px);
+  font-family: var(--sans);
   font-weight: 400;
   color: var(--meta);
   text-decoration: none;
@@ -125,7 +115,7 @@
 .post__body h2:hover .post__heading-anchor,
 .post__body h3:hover .post__heading-anchor,
 .post__heading-anchor:focus-visible {
-  opacity: 0.45;
+  opacity: 0.75;
 }
 .post__heading-anchor:hover,
 .post__heading-anchor.is-copied {
@@ -133,53 +123,56 @@
   opacity: 1;
 }
 
-/* ---- 正文内的其余元素 ---- */
+/* ---- 正文内其余元素 ---- */
 .post__body ul,
 .post__body ol {
-  margin: 0 0 1.5em;
+  margin: 0 0 1.55em;
   padding-left: 1.4em;
 }
 .post__body li {
   margin: 6px 0;
 }
-/* 正文链接：借 antfu 的下边框做法——与正文同色同字重，靠一条常驻的极淡
-   下边框表示可点，hover 时边框提亮到与文字同色的 --text */
+
+/* 全站统一的正文内联链接：常驻暖砂淡下划线 */
 .post__body a {
-  color: var(--text);
+  color: var(--deep);
   font-weight: inherit;
   text-decoration: none;
-  border-bottom: 1px solid rgba(125, 125, 125, 0.3);
-  transition: border-color 0.3s ease-in-out;
+  border-bottom: 1px solid color-mix(in oklab, var(--accent) 42%, transparent);
+  padding-bottom: 1px;
+  transition: color 0.2s ease, border-color 0.2s ease;
 }
 .post__body a:hover {
-  border-bottom-color: var(--text);
+  color: var(--ink);
+  border-bottom-color: var(--accent);
 }
 
-/* 引用块：借 antfu 的透明度做法——去掉底色、边框与衬线体，整段降到 70% 透明，
-   靠「变轻」而不是「做成卡片」与正文区分 */
+/* 引用块：左侧 2px 暖灰细线 + 中文衬线体，像书摘而不是变暗的普通段落 */
 .post__body blockquote {
-  margin: 1.8em 0;
-  padding: 0.5em 1em;
-  color: var(--text);
-  opacity: 0.7;
+  margin: 2em 0;
+  padding: 0.25em 0 0.25em 1.25em;
+  border-left: 2px solid var(--card-border-hi);
+  font-family: var(--serif);
+  color: var(--deep);
 }
 .post__body blockquote p:last-child {
   margin-bottom: 0;
 }
 
-/* 行内代码：轻底色、文字不蓝、不像按钮 */
+/* 行内代码 */
 .post__body code {
   font-family: var(--mono);
   font-size: 0.88em;
-  background: color-mix(in srgb, var(--card-border) 30%, transparent);
-  color: var(--text);
+  background: var(--bg-sunken);
+  color: var(--deep);
   padding: 2px 6px;
   border-radius: 4px;
 }
-/* 代码块：安静、不像 IDE 面板 */
+
+/* 代码块：落入暖炭凹面 */
 .post__body pre {
-  background: rgba(0, 0, 0, 0.22);
-  border: 1px solid color-mix(in srgb, var(--card-border) 40%, transparent);
+  background: var(--bg-sunken);
+  border: 1px solid var(--card-border);
   border-radius: 6px;
   padding: 18px 20px;
   overflow: auto;
@@ -193,16 +186,29 @@
 }
 
 .post__body img {
+  display: block;
   max-width: 100%;
   height: auto;
+  margin: 1.8em 0;
   border-radius: 8px;
 }
-/* 分隔线：借 antfu 的签名做法——居中 50px 短线，而不是整行横线 */
+
+/* 分隔线：书籍传统的居中三星号分隔，且对读屏静默 */
 .post__body hr {
   border: none;
-  border-top: 1px solid rgba(125, 125, 125, 0.4);
-  width: 50px;
-  margin: 2em auto;
+  margin: 2.6em auto;
+  text-align: center;
+  height: auto;
+  overflow: visible;
+}
+.post__body hr::before {
+  content: "*  *  *";
+  content: "*  *  *" / "";
+  color: var(--meta);
+  font-family: var(--serif);
+  font-size: 0.9rem;
+  letter-spacing: 0.55em;
+  padding-left: 0.55em;
 }
 
 /* 表格（GFM）：单线极简，窄屏横向滚动不撑破正文列 */
@@ -247,13 +253,13 @@
 }
 .post__nav-label {
   font-family: var(--sans);
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   color: var(--meta);
 }
 .post__nav-title {
   font-family: var(--sans);
-  font-size: 0.95rem;
-  color: var(--text);
+  font-size: 0.96rem;
+  color: var(--deep);
   transition: color 0.2s ease;
 }
 .post__nav-item:hover .post__nav-title,
@@ -274,15 +280,21 @@
 /* ---- 目录 (TOC) ---- */
 .toc {
   position: fixed;
-  top: 100px;
+  top: 108px;
   left: 28px;
   z-index: 50;
   max-width: 200px;
-  max-height: calc(100vh - 140px);
+  max-height: calc(100vh - 148px);
   overflow-y: auto;
-  /* Firefox：细滚动条 */
   scrollbar-width: thin;
   scrollbar-color: var(--scroll-thumb-idle) transparent;
+  /* 静止可见度提高至 0.55，不再在深色底上近乎隐形 */
+  opacity: 0.55;
+  transition: opacity 0.25s ease;
+}
+.toc:hover,
+.toc:focus-within {
+  opacity: 1;
 }
 .toc::-webkit-scrollbar {
   width: 4px;
@@ -305,20 +317,25 @@
 .toc__link {
   display: block;
   font-family: var(--sans);
-  font-size: 0.76rem;
+  font-size: 0.78rem;
   font-weight: 400;
   line-height: 1.5;
   color: var(--meta);
   text-decoration: none;
   padding: 4px 8px;
-  border-left: 1px solid transparent;
+  border-left: 1px solid var(--line);
   transition: color 0.2s ease, border-color 0.2s ease;
 }
 .toc__link:hover {
   color: var(--ink);
   border-left-color: var(--card-border-hi);
 }
-/* 宽屏才显示左侧固定目录，窄屏切换为正文顶部折叠目录 */
+.toc__link.is-active {
+  color: var(--ink);
+  border-left-color: var(--accent);
+}
+
+/* 宽屏显示左侧固定目录，窄屏切换为正文顶部折叠目录 */
 .toc-mobile {
   display: none;
 }
@@ -339,7 +356,7 @@
     list-style: none;
     padding: 10px 14px;
     font-family: var(--sans);
-    font-size: 0.85rem;
+    font-size: 0.86rem;
     font-weight: 500;
     color: var(--deep);
     display: flex;
@@ -351,20 +368,21 @@
   }
   .toc-mobile__summary::after {
     content: "+";
+    content: "+" / "";
     color: var(--meta);
     font-weight: 400;
-    transition: transform 0.2s ease;
   }
   .toc-mobile[open] .toc-mobile__summary::after {
     content: "−";
+    content: "−" / "";
   }
   .toc-mobile__nav {
-    padding: 4px 10px 12px;
+    padding: 6px 10px 12px;
     border-top: 1px solid var(--line);
   }
 }
 
-/* ---- 阅读进度条：2px 发丝线，纯 CSS 滚动驱动（transform: scaleX），不支持的浏览器降级由 JS 更新 scaleX ---- */
+/* ---- 阅读进度条：2px 发丝线，纯 CSS 滚动驱动 ---- */
 @keyframes reading-progress-grow {
   from {
     transform: scaleX(0);
@@ -376,13 +394,12 @@
 
 .reading-progress {
   position: fixed;
-  /* 避开 iOS 安全区顶边采样线，避免 Safari 误将状态栏染成浅灰 */
   top: env(safe-area-inset-top, 0px);
   left: 0;
   z-index: 100;
   height: 2px;
   width: 100%;
-  background: var(--deep);
+  background: var(--accent);
   transform-origin: 0 50%;
   transform: scaleX(0);
   pointer-events: none;
@@ -392,7 +409,6 @@
   @supports (animation-timeline: scroll()) {
     .reading-progress {
       animation: reading-progress-grow auto linear;
-      /* 必须放在 animation 简写之后，防止简写重置 timeline */
       animation-timeline: scroll(root block);
     }
   }
@@ -404,21 +420,7 @@
   }
 }
 
-/* ---- 目录隐形化：平时极淡，hover / 键盘聚焦时显形；当前章节描边标记 ---- */
-.toc {
-  opacity: 0.22;
-  transition: opacity 0.25s ease;
-}
-.toc:hover,
-.toc:focus-within {
-  opacity: 1;
-}
-.toc__link.is-active {
-  color: var(--ink);
-  border-left-color: var(--deep);
-}
-
-/* ---- 代码块工具条：语言名 + 复制按钮，hover / 聚焦时出现 ---- */
+/* ---- 代码块工具条 ---- */
 .codeblock {
   position: relative;
   margin: 1.8em 0;
@@ -441,10 +443,9 @@
 .codeblock:focus-within .codeblock__bar {
   opacity: 1;
 }
-/* 触屏设备没有 hover，保持工具栏淡显以便点击复制 */
 @media (hover: none) {
   .codeblock__bar {
-    opacity: 0.78;
+    opacity: 0.85;
   }
 }
 .codeblock__lang {
@@ -456,11 +457,12 @@
   font-family: var(--sans);
   font-size: 0.72rem;
   color: var(--meta);
-  background: none;
+  background: var(--bg-sunken);
   border: 1px solid var(--card-border);
   border-radius: 4px;
   padding: 2px 8px;
   cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease;
 }
 .codeblock__copy:hover {
   color: var(--ink);

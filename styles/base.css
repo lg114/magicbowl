@@ -1,6 +1,5 @@
 /* ============================================================
-   MagicBowl — 基础排版与背景层（base）
-   body / 网格背景 / 内容层
+   MagicBowl — 基础排版与页面骨架（base）
    ============================================================ */
 
 body {
@@ -10,24 +9,21 @@ body {
   line-height: 1.78;
   font-size: 16px;
   min-height: 100vh;
-  /* 纵向 flex 仅用于让内容自上而下排列；不再把页脚钉到视口底——
-     许可行现在紧跟正文，属于页面内容的一部分 */
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
   -webkit-font-smoothing: antialiased;
-  /* 双击缩放已无必要：去掉点按延迟；点按高亮用浅灰，与选区同调 */
   touch-action: manipulation;
-  -webkit-tap-highlight-color: rgba(237, 237, 237, 0.12);
+  -webkit-tap-highlight-color: rgba(236, 231, 223, 0.12);
 }
 
-/* 文本选中态：浏览器默认的蓝与本站单色调冲突，改成中性浅灰。
-   背景用半透明白（能叠在任意底色上），同时把文字提到纯白保证对比度。 */
+/* 文本选中态：与暖炭墨同调的浅暖砂半透明底 + 暖白字 */
 ::selection {
-  background: rgba(237, 237, 237, 0.32);
-  color: #ffffff;
+  background: color-mix(in oklab, var(--accent) 32%, transparent);
+  color: var(--ink);
 }
 
-/* 视觉隐藏但保留给屏幕阅读器（用于「年份水印」这类纯装饰替代的语义节点） */
+/* 视觉隐藏但保留给屏幕阅读器 */
 .sr-only {
   position: absolute;
   width: 1px;
@@ -35,14 +31,14 @@ body {
   padding: 0;
   margin: -1px;
   overflow: hidden;
-  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
 }
 
 /* Skip-to-content：键盘用户按 Tab 时出现在左上角，跳过导航直达正文 */
 .skip-link {
-  position: absolute;
+  position: fixed;
   top: -100%;
   left: 16px;
   z-index: 200;
@@ -59,13 +55,18 @@ body {
   top: 0;
 }
 
-/* 背景网格已移到 .intro::before（见 home.css）——只首页有，其他页面保持纯黑。 */
+/* 主内容容器撑满剩余高度：短页面（首页 / 项目 / 404）让页脚安静落在首屏底，
+   不产生多余的几十像素溢出滚动；长页面（归档 / 文章）随内容自然向下延展。 */
+#main-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
 
-/* 内容层位于网格之上。不设 flex-grow：许可行要紧跟在正文之后，
-   而不是被推到视口底部（原先的 sticky footer 行为已按需求移除）。 */
 main {
   position: relative;
   z-index: 2;
+  flex: 1;
 }
 
 /* 跨页平滑过渡（原生 View Transitions，仅在未开启减弱动态效果时启用） */

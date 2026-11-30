@@ -1,17 +1,24 @@
+"use client";
+
 import type { Project } from "../types/project";
+import { useLocale } from "./LocaleProvider";
 
 export default function ProjectCard({ project }: { project: Project }) {
+  const { locale } = useLocale();
+  const desc = locale === "en" ? project.descEn : project.desc;
+
   const body = (
     <>
-      <h2 className="project-item__name">
-        <span>{project.name}</span>
+      <div className="project-item__head">
+        <h2 className="project-item__name">{project.name}</h2>
         {project.repo && (
           <span className="project-item__ext" aria-hidden="true">
             ↗
           </span>
         )}
-      </h2>
-      <p className="project-item__desc">{project.desc}</p>
+      </div>
+      <p className="project-item__desc">{desc}</p>
+      {project.stack && <p className="project-item__stack">{project.stack}</p>}
     </>
   );
 

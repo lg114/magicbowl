@@ -1,36 +1,90 @@
 /* ============================================================
    MagicBowl — 响应式断点（responsive）
-   本文件只有 680 / 480 两档；1200 见 post.css
+   680 / 480 两档；桌面目录断点（1200）见 post.css
    ============================================================ */
 
-/* ---------- 响应式：平板 / 窄屏 ---------- */
+/* ---------- 平板 / 窄屏 ---------- */
 @media (max-width: 680px) {
-  :root { --page-top: 104px; }
-  .intro { padding: var(--page-top) 32px 72px; }
-  .intro__hi,
-  .intro__text { font-size: 1rem; }
-  .post__title { font-size: 2rem; }
-  .post__body { font-size: 1rem; }
-  .nav { top: max(18px, env(safe-area-inset-top)); right: max(18px, env(safe-area-inset-right)); gap: 20px; padding: 6px; }
-  /* 窄屏：站内项文字换成图标，只留图形 */
-  .nav__label { display: none; }
-  .nav__glyph { display: inline-flex; }
-  .brand { top: max(18px, env(safe-area-inset-top)); left: max(18px, env(safe-area-inset-left)); padding: 6px; }
-  .brand__mark { height: 38px; }
+  :root {
+    --page-top: 104px;
+  }
+  .intro {
+    padding: var(--page-top) 24px 56px;
+  }
+  .intro__hi {
+    font-size: 1.55rem;
+  }
+  .intro__text {
+    font-size: 1rem;
+  }
+  .post__title {
+    font-size: 1.85rem;
+  }
+  .post__body {
+    font-size: 1rem;
+  }
+  .nav {
+    top: max(18px, env(safe-area-inset-top));
+    right: max(18px, env(safe-area-inset-right));
+    gap: 12px;
+    padding: 4px;
+  }
+  .nav__group {
+    gap: 14px;
+  }
+  .nav__group--icons {
+    gap: 8px;
+  }
+  .brand {
+    top: max(18px, env(safe-area-inset-top));
+    left: max(18px, env(safe-area-inset-left));
+    padding: 4px;
+  }
+  .brand__mark {
+    height: 34px;
+  }
 }
 
-/* ---------- 响应式：手机 ---------- */
+/* ---------- 手机 ---------- */
 @media (max-width: 480px) {
-  :root { --page-top: 88px; }
-  .intro { padding: var(--page-top) 24px 64px; }
-  .intro__hi,
-  .intro__text { font-size: 0.95rem; }
-  .archive-page-header__title { font-size: 1.9rem; }
-  .post__title { font-size: 1.7rem; }
-  .post__body { font-size: 0.95rem; }
-  .post__heading-anchor { display: none; }
-  .nav { gap: 16px; }
-  .nav__link { font-size: 13px; }
-  .nav__icon svg,
-  .nav__glyph svg { width: 17px; height: 17px; }
+  :root {
+    --page-top: 90px;
+  }
+  .intro {
+    padding: var(--page-top) 20px 48px;
+  }
+  .intro__hi {
+    font-size: 1.42rem;
+  }
+  .intro__text {
+    font-size: 0.96rem;
+  }
+  .archive-page-header__title {
+    font-size: 1.85rem;
+  }
+  .post__title {
+    font-size: 1.65rem;
+  }
+  .post__body {
+    font-size: 0.96rem;
+  }
+  .post__heading-anchor {
+    display: none;
+  }
+  .nav {
+    gap: 10px;
+  }
+  .nav__group {
+    gap: 12px;
+  }
+  .nav__group--icons {
+    gap: 6px;
+  }
+  .nav__link {
+    font-size: 0.9rem;
+  }
+  .nav__icon svg {
+    width: 17px;
+    height: 17px;
+  }
 }

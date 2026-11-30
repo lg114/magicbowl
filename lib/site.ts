@@ -3,39 +3,45 @@ import type { Project } from "../types/project";
 export const siteConfig = {
   name: "MagicBowl",
   title: "MagicBowl",
-  description: "MagicBowl 的个人博客，记录技术、设计与日常思考。",
-  author: "gc",
+  description: "Gc 的个人网站，记录读书、随笔、项目与日常思考。",
+  author: "Gc",
   // 部署后的站点地址，用于 SEO / sitemap / canonical
   url: "https://www.magicbowl.tech",
   locale: "zh-CN",
-  // 页脚「2020–Present」的起始年份，只此一处消费。Blog 时间线不用它：
-  // buildTimeline 只列有文章的年份（见 components/PostsArchive.tsx）。
+  // 页脚「2020–Present」的起始年份
   startYear: 2020,
-  // 导航显示项：NavBar 直接 map 本数组，渲染成右上角的纯文字链接（社交图标另走 social）。
-  // 新增页面若要出现在导航，改这里；首页不在此列表，但始终进 sitemap（见 app/sitemap.ts）。
+  // 导航显示项：支持中英切换，窄屏下同样保留清晰文字
   nav: [
-    { href: "/posts", label: "Blog" },
-    { href: "/projects", label: "Projects" },
+    { href: "/posts", label: "文章", labelEn: "Blog" },
+    { href: "/projects", label: "项目", labelEn: "Projects" },
   ],
   projects: [
     {
       name: "RagMate",
-      desc: "Self-hosted RAG system with hybrid retrieval, reranking and cited Q&A",
+      desc: "可自部署的 RAG 问答系统，支持混合检索、重排与来源引用。",
+      descEn: "Self-hosted RAG system with hybrid retrieval, reranking, and cited answers.",
+      stack: "Python · RAG",
       repo: "https://github.com/lg114/RagMate",
     },
     {
       name: "MagicBowl",
-      desc: "This site — built with Next.js + TypeScript",
+      desc: "我正在写字和放作品的地方，基于 Next.js 与 TypeScript 搭建。",
+      descEn: "My personal site for writing and projects, built with Next.js and TypeScript.",
+      stack: "Next.js · TypeScript",
       repo: "https://github.com/lg114/magicbowl",
     },
     {
       name: "bagger",
-      desc: "AI coding history collector — auto-syncs Claude Code conversations",
+      desc: "AI 编程记录归档工具，自动同步并整理 Claude Code 的对话历史。",
+      descEn: "AI coding history collector that auto-syncs Claude Code conversations.",
+      stack: "CLI · AI Workflow",
       repo: "https://github.com/lg114/bagger",
     },
     {
       name: "dsh-md-live",
-      desc: "Native Markdown editor & preview tab for DSH Web right sidebar",
+      desc: "为 DSH Web 右侧边栏补上的原生 Markdown 编辑与实时预览标签页。",
+      descEn: "Native Markdown editor and live preview tab for the DSH Web right sidebar.",
+      stack: "TypeScript · Web",
       repo: "https://github.com/lg114/dsh-md-live",
     },
   ] satisfies Project[],

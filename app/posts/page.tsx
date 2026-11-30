@@ -4,24 +4,23 @@ import { siteConfig } from "../../lib/site";
 import PostsArchive from "../../components/PostsArchive";
 
 export const metadata: Metadata = {
-  title: "Blog",
-  description: "所有文章归档，按时间线浏览。",
+  title: "文章",
+  description: "所有文章归档，按年份书目时间线浏览。",
   alternates: { canonical: `${siteConfig.url}/posts` },
   openGraph: {
-    title: "Blog - MagicBowl",
-    description: "所有文章归档，按时间线浏览。",
+    title: "文章 - MagicBowl",
+    description: "所有文章归档，按年份书目时间线浏览。",
     type: "website",
-    images: [{ url: "/api/og?title=Blog", width: 1200, height: 630, alt: "Blog - MagicBowl" }],
+    images: [{ url: "/api/og?title=%E6%96%87%E7%AB%A0", width: 1200, height: 630, alt: "文章 - MagicBowl" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Blog - MagicBowl",
-    description: "所有文章归档，按时间线浏览。",
-    images: ["/api/og?title=Blog"],
+    title: "文章 - MagicBowl",
+    description: "所有文章归档，按年份书目时间线浏览。",
+    images: ["/api/og?title=%E6%96%87%E7%AB%A0"],
   },
 };
 
-// 归档页：极简时间线。按年份分组的渲染逻辑在 PostsArchive 内。
 export default function PostsPage() {
   const posts = getAllPosts();
   return (

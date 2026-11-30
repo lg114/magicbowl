@@ -1,17 +1,29 @@
 import Link from "next/link";
+import { LocaleText } from "../components/LocaleProvider";
 
-// 全局 404：访问不存在的路由（如拼错的文章链接）时由 Next 渲染。
-// 沿用全局网格背景，居中展示中文提示 + 返回首页入口。
+// 全局 404：延续全站暖炭墨与克制语感，支持中英切换
 export default function NotFound() {
   return (
     <main className="notfound">
       <div className="notfound__inner">
         <p className="notfound__code">404</p>
-        <h1 className="notfound__title">页面走丢了</h1>
-        <p className="notfound__desc">你访问的页面不存在，或许已被移动或删除。</p>
-        <Link href="/" className="notfound__link">
-          ← 返回首页
-        </Link>
+        <h1 className="notfound__title">
+          <LocaleText zh="找不到这个页面" en="Page not found" />
+        </h1>
+        <p className="notfound__desc">
+          <LocaleText
+            zh="链接可能已经变动，可以回首页看看，或者直接翻翻文章。"
+            en="This link may have moved. Head back home or browse the blog."
+          />
+        </p>
+        <div className="notfound__actions">
+          <Link href="/" className="notfound__link">
+            <LocaleText zh="返回首页" en="Back home" />
+          </Link>
+          <Link href="/posts" className="notfound__link">
+            <LocaleText zh="浏览文章" en="Browse blog" />
+          </Link>
+        </div>
       </div>
     </main>
   );

@@ -3,16 +3,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getAllPosts, getPostBySlug, getPostSlugs } from "../../../lib/posts";
 import { siteConfig } from "../../../lib/site";
-import { formatMonthDay } from "../../../types/post";
+import { formatFullDate } from "../../../types/post";
 import TableOfContents from "../../../components/TableOfContents";
 import ReadingProgress from "../../../components/ReadingProgress";
 import CodeBlockTools from "../../../components/CodeBlockTools";
+import { LocaleText } from "../../../components/LocaleProvider";
 
-// 仅允许构建期已知的 slug：generateStaticParams 已枚举全部合法文章，
-// 任何未预渲染的路径直接 404，阻断 URL 注入 ../ 等逃逸 content/posts 的路径穿越。
 export const dynamicParams = false;
 
-// 静态生成所有文章详情页
 export function generateStaticParams() {
   return getPostSlugs().map((slug) => ({ slug: slug.replace(/\.md$/, "") }));
 }
@@ -32,7 +30,6 @@ export async function generateMetadata({
     description: post.excerpt,
     authors: [{ name: siteConfig.author, url: siteConfig.social.github }],
     alternates: { canonical: postUrl },
-    // Open Graph：文章类型，社交平台展示完整预览
     openGraph: {
       type: "article",
       url: postUrl,
@@ -44,7 +41,6 @@ export async function generateMetadata({
       section: post.category,
       images: [{ url: ogImage, width: 1200, height: 630, alt: post.title }],
     },
-    // Twitter Card
     twitter: {
       card: "summary_large_image",
       title: post.title,
@@ -54,8 +50,6 @@ export async function generateMetadata({
   };
 }
 
-// 文章详情页：单栏阅读布局（居中、无面板）。
-// 头部 = 大号标题 + 日期/阅读时长；正文由构建时预编译的 HTML 直接渲染。
 export default async function PostPage({
   params,
 }: {
@@ -93,14 +87,16 @@ export default async function PostPage({
               }).replace(/</g, "\\u003c"),
             }}
           />
-          <header>
-            <h1 className="post__title">{post.title}</h1>
+          <header className="post__header">
+            <h1 className="post__title" lang="zh-CN">{post.title}</h1>
             <p className="post__meta">
-              <time dateTime={post.date}>{formatMonthDay(post.date)}</time>
+              <time dateTime={post.date}>{formatFullDate(post.date)}</time>
               <span className="post__meta-sep" aria-hidden="true">
                 ·
               </span>
-              <span>{post.readingTime} min</span>
+              <span>
+                {post.readingTime} <LocaleText zh="分钟" en="min" />
+              </span>
             </p>
           </header>
 
@@ -108,15 +104,18 @@ export default async function PostPage({
 
           <div
             className="post__body"
+            lang="zh-CN"
             dangerouslySetInnerHTML={{ __html: post.html }}
           />
 
           {(prevPost || nextPost) && (
-            <nav className="post__nav" aria-label="文章导航">
+            <nav className="post__nav" aria-label="相邻文章">
               {prevPost && (
                 <Link href={`/posts/${prevPost.slug}`} className="post__nav-item">
-                  <span className="post__nav-label">← 上一篇</span>
-                  <span className="post__nav-title">{prevPost.title}</span>
+                  <span className="post__nav-label">
+                    <LocaleText zh="← 上一篇" en="← Previous" />
+                  </span>
+                  <span className="post__nav-title" lang="zh-CN">{prevPost.title}</span>
                 </Link>
               )}
               {nextPost && (
@@ -124,15 +123,17 @@ export default async function PostPage({
                   href={`/posts/${nextPost.slug}`}
                   className="post__nav-item post__nav-item--next"
                 >
-                  <span className="post__nav-label">下一篇 →</span>
-                  <span className="post__nav-title">{nextPost.title}</span>
+                  <span className="post__nav-label">
+                    <LocaleText zh="下一篇 →" en="Next →" />
+                  </span>
+                  <span className="post__nav-title" lang="zh-CN">{nextPost.title}</span>
                 </Link>
               )}
             </nav>
           )}
 
           <Link href="/posts" className="post__back">
-            ← Back
+            <LocaleText zh="← 返回文章列表" en="← Back to blog" />
           </Link>
         </article>
       </main>

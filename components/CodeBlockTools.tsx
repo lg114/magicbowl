@@ -1,14 +1,26 @@
 "use client";
 
 import { useEffect } from "react";
+import { useLocale } from "./LocaleProvider";
 
 // 正文交互事件委托：
-// 1) 代码块复制按钮（工具栏已在构建期输出，零 DOM 搬运、零 CLS）
+// 1) 代码块复制按钮（工具栏文案随当前语言同步）
 // 2) 章节标题锚点 `#` 点击复制当前小节完整链接并轻闪 ✓ 反馈
 export default function CodeBlockTools() {
+  const { locale } = useLocale();
+
   useEffect(() => {
     const body = document.querySelector<HTMLElement>(".post__body");
     if (!body) return;
+
+    const copyLabel = locale === "en" ? "Copy" : "复制";
+    const copiedLabel = locale === "en" ? "Copied" : "已复制";
+    const failLabel = locale === "en" ? "Copy failed" : "复制失败";
+
+    // 语言切换时同步页面内所有代码块按钮的默认文案
+    body.querySelectorAll<HTMLButtonElement>("button.codeblock__copy").forEach((btn) => {
+      btn.textContent = copyLabel;
+    });
 
     const timers = new WeakMap<HTMLElement, number>();
 
@@ -56,11 +68,11 @@ export default function CodeBlockTools() {
         ok = false;
       }
 
-      button.textContent = ok ? "Copied" : "Copy";
-      if (status) status.textContent = ok ? "Copied" : "Copy failed";
+      button.textContent = ok ? copiedLabel : copyLabel;
+      if (status) status.textContent = ok ? copiedLabel : failLabel;
 
       const nextTimer = window.setTimeout(() => {
-        button.textContent = "Copy";
+        button.textContent = copyLabel;
         if (status) status.textContent = "";
       }, 1500);
       timers.set(button, nextTimer);
@@ -68,7 +80,7 @@ export default function CodeBlockTools() {
 
     body.addEventListener("click", onClick);
     return () => body.removeEventListener("click", onClick);
-  }, []);
+  }, [locale]);
 
   return null;
 }

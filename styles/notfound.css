@@ -1,5 +1,6 @@
 /* ============================================================
    MagicBowl — 404 页面（notfound）
+   在 #main-content 的 flex 区域内自然居中，页脚安静落底、无溢出滚动
    ============================================================ */
 
 .notfound {
@@ -8,50 +9,56 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 100dvh;
-  padding: 104px 24px 100px;
+  padding: var(--page-top) 24px 64px;
 }
+
 .notfound__inner {
   text-align: center;
-  max-width: 480px;
+  max-width: 460px;
 }
+
 .notfound__code {
-  font-family: var(--sans);
-  font-size: 4.5rem;
-  font-weight: 700;
+  font-family: var(--serif);
+  font-size: 4rem;
+  font-weight: 600;
   line-height: 1;
-  margin: 0 0 8px;
-  color: var(--text);
+  margin: 0 0 14px;
+  color: var(--meta);
 }
+
 .notfound__title {
-  font-family: var(--sans);
-  font-size: 1.6rem;
+  font-family: var(--serif);
+  font-size: 1.65rem;
   font-weight: 600;
   margin: 0 0 12px;
   color: var(--ink);
   text-wrap: balance;
 }
+
 .notfound__desc {
-  font-size: 0.98rem;
-  color: var(--meta);
+  font-size: 0.96rem;
+  line-height: 1.75;
+  color: var(--text);
   margin: 0 0 28px;
 }
-.notfound__link {
+
+.notfound__actions {
   display: inline-flex;
   align-items: center;
-  font-family: var(--sans);
-  font-size: 0.85rem;
-  font-weight: 500;
-  color: var(--meta);
-  text-decoration: none;
-  padding: 8px 18px;
-  border: 1px solid var(--card-border);
-  border-radius: 6px;
-  background: transparent;
-  transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+  gap: 24px;
 }
+
+.notfound__link {
+  font-family: var(--sans);
+  font-size: 0.92rem;
+  color: var(--deep);
+  text-decoration: none;
+  border-bottom: 1px solid color-mix(in oklab, var(--accent) 42%, transparent);
+  padding-bottom: 2px;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
 .notfound__link:hover {
   color: var(--ink);
-  border-color: color-mix(in srgb, var(--card-border-hi) 60%, transparent);
-  background: rgba(128, 128, 128, 0.08);
+  border-bottom-color: var(--accent);
 }

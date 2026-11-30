@@ -1,6 +1,6 @@
 /* ============================================================
    MagicBowl — 设计令牌与基础重置（tokens）
-   纯 CSS 静态网格，无任何背景图片。
+   暖炭墨单色体系：低饱和度暖黑底 + 纸感暖白字，兼顾长文阅读与工程质感。
    ============================================================ */
 
 *,
@@ -13,54 +13,53 @@
 
 /* ---------- 设计令牌 ---------- */
 :root {
-  --bg: #050505;
-  --ink: #ededed;
-  --text: #b5b5b5;
-  --deep: #d6d6d6;
-  --meta: #777777;
-  /* 比页面黑略抬起的凹面，垫在折叠目录和代码块下，避免和 --bg 糊成一块。 */
-  --bg-sunken: #141414;
-  --line: #2e2e2e;
-  /* 页面内容距顶部的统一距离（含让开固定导航）。三页（首页 / Blog / Projects）
-     都从这里取，避免各页各写一个值导致换页时内容上下跳。 */
+  --bg: #0c0b0a;
+  /* 比页面底略抬起的凹面，垫在折叠目录与代码块下 */
+  --bg-sunken: #161513;
+  --ink: #ece7df;
+  --deep: #d2ccc2;
+  --text: #aba49a;
+  /* 在 --bg (#0c0b0a) 上对比度 ~5.0:1，在 --bg-sunken (#161513) 上 ~4.6:1，双底色均过 WCAG AA */
+  --meta: #868076;
+  /* 克制的暖砂微光：仅用于链接下划线、激活目录竖线与文本选区 */
+  --accent: #bfb39b;
+  --line: #262421;
+  --card-border: #282521;
+  --card-border-hi: #5c564d;
+  /* 页面内容距顶部的统一距离（含让开顶部标识与导航），所有主页面共享 */
   --page-top: 128px;
-  --card-border: #2a2a2a;
-  --card-border-hi: #6a6a6a;
+  --content-width: 760px;
+
   /* 字体系统：
-     正文 / 标题 / 卡片 / UI 控件 → 无衬线 --sans
-     中文优先苹方（PingFang SC），Mac/iOS 原生支持；Windows 回退微软雅黑；其他系统用通用无衬线
-     西文不写字面名 "Inter"：由 next/font 以 --font-inter 变量注入（见 app/layout.tsx），--sans 首位取该变量
-     代码 / 代码块 → 等宽 --mono（仅用于代码场景，不用于 UI 标签） */
+     标题 / 开场句 / 引用块 → 中文衬线 --serif（Noto Serif SC，书房出版感）
+     正文 / 导航 / 项目列表 → 无衬线 --sans（清晰耐读）
+     代码 / 代码块 → 等宽 --mono */
   --mono: "SF Mono", "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
   --sans: var(--font-inter), "PingFang SC", -apple-system, BlinkMacSystemFont, "Segoe UI",
           "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-  /* 衬线源：文章引用块(.post__body blockquote) 等强调元素用。
-     中文走系统衬线（macOS Songti SC / Windows SimSun），西文走 Georgia，尾接通用 serif。 */
-  --serif: "Songti SC", "STSong", "SimSun", "Noto Serif SC", Georgia, "Times New Roman", serif;
-  --card-bg: rgba(10, 10, 10, 0.88);
-  /* 滚动条令牌：中性灰、低对比，融入纯黑背景（用灰而非纯白，避免透出白/冷光感） */
+  /* 西文衬线优先 Georgia（避免中文衬线体把英文弯撇号 ’ 排成全角宽），汉字自动回落到 Noto Serif SC */
+  --serif: Georgia, var(--font-serif-sc), "Songti SC", "STSong", "Noto Serif SC",
+           "Times New Roman", serif;
+
+  /* 滚动条令牌：暖中性灰、低对比，融入暖炭黑底色 */
   --scroll-track: transparent;
-  --scroll-thumb-idle: rgba(120, 120, 120, 0.12);
-  --scroll-thumb: rgba(120, 120, 120, 0.26);
-  --scroll-thumb-hover: rgba(120, 120, 120, 0.40);
+  --scroll-thumb-idle: rgba(168, 160, 148, 0.14);
+  --scroll-thumb: rgba(168, 160, 148, 0.28);
+  --scroll-thumb-hover: rgba(168, 160, 148, 0.44);
 }
 
 html {
-  /* 仅深色主题：告诉浏览器原生控件与滚动条走深色，避免浅色闪烁；
-     显式设底色，确保 iOS Safari 回弹与顶底边缘取色始终拿到纯黑主色 */
   color-scheme: dark;
   background-color: var(--bg);
   scroll-behavior: smooth;
-  /* Firefox：细滚动条 */
   scrollbar-width: thin;
   scrollbar-color: var(--scroll-thumb) transparent;
 }
 
-/* 键盘焦点：统一可见的焦点环，覆盖所有链接、按钮与可交互元素。
-   纯键盘导航时（Tab / Shift+Tab）才显示，鼠标点击不触发。 */
+/* 键盘焦点：高对比可见焦点环，仅键盘导航时显示 */
 :focus-visible {
-  outline: 2px solid var(--text);
-  outline-offset: 2px;
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
   border-radius: 3px;
 }
 
@@ -77,14 +76,13 @@ html {
   border-radius: 9999px;
   transition: background-color 0.3s ease;
 }
-/* 鼠标在页面上时，thumb 由极淡转为可见 */
 html:hover::-webkit-scrollbar-thumb {
   background: var(--scroll-thumb);
 }
-/* 悬停在滚动条本身时，再加深一点 */
 ::-webkit-scrollbar-thumb:hover {
   background: var(--scroll-thumb-hover);
 }
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

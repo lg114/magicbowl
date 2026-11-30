@@ -1,148 +1,152 @@
 /* ============================================================
-   MagicBowl — Blog 归档页（极简时间线）
-   按年份分组（只生成有文章的年份），每组背后压一个巨大的描边年份数字作水印；
-   每篇显示「标题 + 日期 + 阅读时长 + 摘要」，无搜索/筛选/排序。
+   MagicBowl — 文章归档页（书目年表两栏时间线）
+   桌面端：左侧安静的年份列 + 右侧文章列表；窄屏自然折为单栏年份小节。
    ============================================================ */
 
-/* ---------- 共用：页面标题区（Blog / Projects 两页共用） ---------- */
+/* ---------- 共用：页面标题区（文章 / 项目 两页严格统一左对齐与衬线标题） ---------- */
 .archive-page-header {
-  margin-bottom: 30px;
+  margin-bottom: 44px;
 }
+
 .archive-page-header__title {
-  font-family: var(--sans);
-  font-size: 2.4rem;
-  font-weight: 600; /* 与文章标题统一到 600，不再靠加粗突出 */
+  font-family: var(--serif);
+  font-size: 2.1rem;
+  font-weight: 600;
   color: var(--ink);
-  line-height: 1.15;
-  letter-spacing: -0.01em;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
   margin: 0;
   text-wrap: balance;
 }
+
 .archive-page-header__desc {
   font-family: var(--sans);
-  font-size: 0.95rem;
-  font-weight: 500;
+  font-size: 0.96rem;
+  font-weight: 400;
   color: var(--meta);
-  margin: 6px 0 0;
+  margin: 10px 0 0;
+  line-height: 1.7;
+}
+
+.archive-page-header__link {
+  color: var(--deep);
+  text-decoration: none;
+  border-bottom: 1px solid color-mix(in oklab, var(--accent) 42%, transparent);
+  padding-bottom: 1px;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.archive-page-header__link:hover {
+  color: var(--ink);
+  border-bottom-color: var(--accent);
 }
 
 /* ---------- 页面容器 ---------- */
 .blog {
   position: relative;
   z-index: 2;
-  padding: var(--page-top) 24px 100px;
-}
-/* 760px：与首页 intro 同一列宽，两页的行长观感一致 */
-.blog__inner {
-  width: 100%;
-  max-width: 760px;
-  margin: 0 auto;
-}
-/* 标题下方多留呼吸空间，让时间线从一片干净的空白开始 */
-.blog .archive-page-header {
-  margin-bottom: 64px;
+  padding: var(--page-top) 24px 88px;
 }
 
-/* ---------- 年份分组 ---------- */
+.blog__inner {
+  width: 100%;
+  max-width: var(--content-width);
+  margin: 0 auto;
+}
+
+/* ---------- 书目年表时间线 ---------- */
+.timeline {
+  border-top: 1px solid var(--line);
+}
+
 .ygroup {
-  position: relative;
-  /* 预留水印占位：水印是绝对定位的，不撑开盒子，靠这段 padding 让列表第一行
-     正好落在年份字形高度的五分之四处——上五分之四完整露出，
-     只有最下面五分之一压在第一行文章背后 */
-  padding-top: 72px;
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 0 28px;
+  align-items: start;
+  padding: 32px 0;
 }
+
 .ygroup + .ygroup {
-  margin-top: 84px;
+  border-top: 1px solid var(--line);
 }
-/* 背景水印：巨大的描边年份数字，只做视觉分隔与时间线暗示。
-   用 SVG 的 <text> 描边而不是 CSS text-stroke：text-stroke 内外各画一半，
-   在粗体数字的转弯交接处会挤出星状疙瘩；SVG 描边加圆头连接是一条干净轮廓。
-   描边 #aaa、浓度 0.12（学 antfu.me/posts 的幽灵感），文章压上来也互不干扰。
-   不参与交互（pointer-events / user-select 都关掉）。 */
-.ygroup__watermark {
-  position: absolute;
-  top: -30px;
-  left: -12px;
-  z-index: 0;
-  width: 330px;
-  height: auto;
-  pointer-events: none;
-  user-select: none;
-  overflow: visible;
-}
-.ygroup__watermark text {
+
+/* 左侧年份：等宽数字对齐，克制不抢标题 */
+.ygroup__year {
+  margin: 0;
+  padding-top: 3px;
   font-family: var(--sans);
-  font-size: 128px;
-  font-weight: 700;
-  letter-spacing: -4px;
-  fill: transparent;
-  stroke: #aaaaaa;
-  stroke-opacity: 0.12;
-  stroke-width: 1.6;
-  stroke-linejoin: round;
-  paint-order: stroke;
+  font-size: 0.92rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  color: var(--meta);
+  line-height: 1.5;
 }
 
 /* ---------- 文章列表 ---------- */
 .ygroup__list {
-  position: relative;
-  z-index: 1;
   margin: 0;
   padding: 0;
   list-style: none;
 }
+
 .ygroup__item + .ygroup__item {
-  margin-top: 34px;
+  margin-top: 28px;
 }
-/* 内联流：标题 + 紧跟其后的日期/时长，像一句话那样自然排下去。
-   不用 flex —— flex 会把元信息推到行尾，而这里要的是「贴着标题」；
-   inline 布局天然满足：放不下时整段元信息折到下一行，不会拆开。 */
+
 .ygroup__link {
   display: block;
   text-decoration: none;
   color: var(--text);
 }
-/* 主文字：静止用 --text，hover / 键盘聚焦提亮到 --ink；
-   不再用双层 opacity 相乘，保证摘要与日期在深黑背景上可正常扫读 */
+
+.ygroup__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+}
+
 .ygroup__title {
   font-family: var(--sans);
-  font-size: 1.18rem;
+  font-size: 1.12rem;
   font-weight: 500;
-  line-height: 1.4;
-  color: var(--text);
+  line-height: 1.45;
+  color: var(--deep);
   transition: color 0.2s ease;
 }
-/* 次要信息：静止用 --meta（对比度 ≥ 4.5:1），hover 时随标题一起提亮一档 */
+
 .ygroup__meta {
-  margin-left: 14px;
   font-family: var(--sans);
-  font-size: 0.82rem;
-  font-weight: 500;
+  font-size: 0.84rem;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
   color: var(--meta);
-  letter-spacing: 0.01em;
-  white-space: nowrap; /* 「Jul 23 · 1 min」作为整体，不拆行 */
+  white-space: nowrap;
   transition: color 0.2s ease;
 }
+
 .ygroup__sep {
-  margin: 0 0.55em;
-  opacity: 0.7;
+  margin: 0 0.45em;
 }
-/* 摘要：独占一行落在标题/元信息之下，与元信息同走 --meta → --text 阶梯。
-   字号与行高取自 .archive-page-header__desc 的同一套（0.95rem + 继承 1.78），
-   不新立一档。 */
+
 .ygroup__excerpt {
   display: block;
   margin-top: 6px;
   font-family: var(--sans);
-  font-size: 0.95rem;
+  font-size: 0.94rem;
   font-weight: 400;
+  line-height: 1.72;
   color: var(--meta);
   transition: color 0.2s ease;
 }
+
 .ygroup__link:hover .ygroup__title,
 .ygroup__link:focus-visible .ygroup__title {
   color: var(--ink);
 }
+
 .ygroup__link:hover .ygroup__meta,
 .ygroup__link:focus-visible .ygroup__meta,
 .ygroup__link:hover .ygroup__excerpt,
@@ -153,39 +157,33 @@
 /* ---------- 响应式 ---------- */
 @media (max-width: 680px) {
   .blog {
-    padding: var(--page-top) 20px 80px;
+    padding: var(--page-top) 20px 72px;
   }
-  .blog .archive-page-header {
-    margin-bottom: 44px;
-  }
-  .ygroup + .ygroup {
-    margin-top: 64px;
+  .archive-page-header {
+    margin-bottom: 32px;
   }
   .ygroup {
-    padding-top: 48px;
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 26px 0;
   }
-  .ygroup__watermark {
-    top: -20px;
-    left: -8px;
-    width: 220px;
+  .ygroup__year {
+    padding-top: 0;
+    font-size: 0.86rem;
   }
   .ygroup__item + .ygroup__item {
-    margin-top: 28px;
+    margin-top: 24px;
   }
   .ygroup__title {
-    font-size: 1.08rem;
+    font-size: 1.06rem;
   }
 }
+
 @media (max-width: 480px) {
-  .ygroup {
-    padding-top: 36px;
-  }
-  .ygroup__watermark {
-    top: -16px;
-    left: -6px;
-    width: 170px;
-  }
   .ygroup__title {
-    font-size: 1rem;
+    font-size: 1.02rem;
+  }
+  .ygroup__excerpt {
+    font-size: 0.9rem;
   }
 }

@@ -1,13 +1,8 @@
 /* ============================================================
    MagicBowl — 顶部 UI（chrome）
-   左上角站点标识（G/C monogram）+ 右上角导航（站内项文字/窄屏图标 + 社交图标）
-   两者都是 absolute 而非 fixed：随页面滚走，不悬浮遮挡正文。
+   左上角单笔画 G/C monogram + 右上角导航（站内文字 + 分隔线 + 外链图标）
    ============================================================ */
 
-/* 右上角导航：站内项纯文字、社交项图标。
-   top/right + padding 共同决定与页面顶端的距离（当前 ≈ 36px）；
-   gap 对所有项统一（文字 / 图标一视同仁），配合各项等量的水平 padding，
-   任意两项之间的视觉间距完全一致。 */
 .nav {
   position: absolute;
   top: max(28px, env(safe-area-inset-top));
@@ -15,57 +10,96 @@
   z-index: 100;
   display: flex;
   align-items: center;
-  gap: 26px;
-  padding: 8px;
+  gap: 18px;
+  padding: 6px;
 }
+
+.nav__group {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.nav__group--icons {
+  gap: 14px;
+}
+
+/* 站内栏目与外部图标之间的极轻竖线，避免视觉混成一排 */
+.nav__sep {
+  width: 1px;
+  height: 14px;
+  background: var(--line);
+}
+
+/* 静止用达标 --meta（对比度 ≥ 5:1），不再用 opacity 压暗导致失焦 */
 .nav__link {
   display: inline-flex;
   align-items: center;
-  font-family: var(--sans);
-  font-size: 1rem;
-  font-weight: 400;
-  letter-spacing: 0;
-  color: var(--text);
-  opacity: 0.6;
-  text-decoration: none;
-  padding: 6px 2px;
-  transition: opacity 0.2s ease;
-}
-.nav__link:hover,
-.nav__link[aria-current="page"] {
-  opacity: 1;
-}
-/* 当前页不做颜色区分：导航平时是正文色打六折，
-   当前所在栏目与 hover 同样提亮到 opacity: 1，不引入额外强调色。 */
-/* 站内项图标：宽屏隐藏，仅窄屏（≤680px，见 responsive.css）替代文字显示 */
-.nav__glyph {
-  display: none;
-  align-items: center;
   justify-content: center;
+  min-block-size: 28px;
+  min-inline-size: 28px;
+  font-family: var(--sans);
+  font-size: 0.95rem;
+  font-weight: 400;
+  color: var(--meta);
+  text-decoration: none;
+  padding: 4px 2px;
+  transition: color 0.2s ease;
 }
-/* 社交图标：与文字项同一套配色与过渡 */
+
+.nav__link:hover,
+.nav__link[aria-current="page"],
+.nav__link[aria-current="true"] {
+  color: var(--ink);
+}
+
 .nav__icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: var(--text);
-  opacity: 0.6;
-  padding: 6px 2px;
-  transition: opacity 0.2s ease;
+  min-block-size: 28px;
+  min-inline-size: 28px;
+  color: var(--meta);
+  padding: 4px;
+  transition: color 0.2s ease;
 }
+
 .nav__icon:hover {
-  opacity: 1;
+  color: var(--ink);
 }
-.nav__icon svg,
-.nav__glyph svg {
+
+.nav__icon svg {
   display: block;
-  width: 19px;
-  height: 19px;
+  width: 18px;
+  height: 18px;
   fill: currentColor;
 }
 
-/* 左上角站点标识：G/C 单笔画 monogram，整块即「回到首页」链接。
-   top/left + padding 与右上角导航同一套取值，两处基线对齐。 */
+/* 中英切换按钮：无边框、低存在感的实用文字控件 */
+.nav__lang {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 28px;
+  min-inline-size: 28px;
+  padding: 4px;
+  margin-left: 2px;
+  background: none;
+  border: none;
+  font-family: var(--sans);
+  font-size: 0.84rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--meta);
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.nav__lang:hover {
+  color: var(--ink);
+}
+
+/* 左上角站点标识：G/C 单笔画 monogram */
 .brand {
   position: absolute;
   top: max(28px, env(safe-area-inset-top));
@@ -73,34 +107,38 @@
   z-index: 100;
   display: flex;
   align-items: center;
-  padding: 8px;
+  padding: 6px;
   color: var(--ink);
   text-decoration: none;
   transition: color 0.25s ease;
 }
+
 .brand__mark {
   display: block;
-  height: 44px;
+  height: 40px;
   width: auto;
 }
-/* 描线自绘：pathLength=1 让 dasharray/dashoffset 直接用归一化长度，
-   笔画从起点一路画到终点。stroke 用 currentColor，跟随 .brand 的 color 变化。 */
+
+/* 利落自绘：0.9s 内完成，不再出现长时间的"左上角只剩一个小白点"观感 */
 .brand__mark path {
   fill: none;
   stroke: currentColor;
-  stroke-width: 8; /* 原生是 5；此处按 44px 的展示尺寸补粗，否则只有 0.6px 看不见 */
+  stroke-width: 8;
   stroke-linecap: butt;
   stroke-linejoin: round;
   stroke-dasharray: 1;
-  animation: brandDraw 2.5s cubic-bezier(0.4, 0, 0.2, 1) both;
+  animation: brandDraw 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
+
 @keyframes brandDraw {
   from { stroke-dashoffset: 1; }
   to   { stroke-dashoffset: 0; }
 }
+
 .brand:hover {
-  color: var(--text);
+  color: var(--accent);
 }
+
 @media (prefers-reduced-motion: reduce) {
   .brand__mark path {
     animation: none;

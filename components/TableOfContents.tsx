@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useLocale } from "./LocaleProvider";
 
 interface Heading {
   id: string;
@@ -9,6 +10,7 @@ interface Heading {
 }
 
 export default function TableOfContents({ headings }: { headings: Heading[] }) {
+  const { locale } = useLocale();
   const [activeId, setActiveId] = useState<string | null>(headings[0]?.id ?? null);
   const mobileDetailsRef = useRef<HTMLDetailsElement>(null);
 
@@ -91,14 +93,16 @@ export default function TableOfContents({ headings }: { headings: Heading[] }) {
   return (
     <>
       {/* 宽屏左侧固定目录 */}
-      <nav className="toc" aria-label="文章目录">
+      <nav className="toc" aria-label={locale === "en" ? "Table of contents" : "文章目录"}>
         {list()}
       </nav>
 
       {/* 窄屏（≤1200px）原生 <details> 折叠目录，零依赖且支持原生键盘与无障碍 */}
       <details ref={mobileDetailsRef} className="toc-mobile">
-        <summary className="toc-mobile__summary">目录</summary>
-        <nav className="toc-mobile__nav" aria-label="文章目录">
+        <summary className="toc-mobile__summary">
+          {locale === "en" ? "Contents" : "目录"}
+        </summary>
+        <nav className="toc-mobile__nav" aria-label={locale === "en" ? "Table of contents" : "文章目录"}>
           {list(() => {
             if (mobileDetailsRef.current) {
               mobileDetailsRef.current.open = false;

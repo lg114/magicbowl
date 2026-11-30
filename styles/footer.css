@@ -1,34 +1,35 @@
 /* ============================================================
-   MagicBowl — 内容许可行（license）
-   已不再是「页脚带」：去掉顶部分隔线与 sticky 定位，直接跟在正文之后。
-   © 年份 + 内容许可（CC BY-NC-SA 4.0）；社交链接在右上角导航栏
+   MagicBowl — 页脚许可行（footer）
    ============================================================ */
 
 .footer {
   position: relative;
   z-index: 2;
-  padding: 0 24px 40px;
+  padding: 24px 24px 40px;
 }
+
 .footer__inner {
   width: 100%;
-  max-width: 920px;
+  max-width: var(--content-width);
   margin: 0 auto;
   text-align: center;
 }
+
 .footer__copy {
   font-family: var(--sans);
   font-size: 0.84rem;
   color: var(--meta);
   letter-spacing: 0.01em;
 }
-/* 许可链接：低调融入正文，hover 时从 --meta 提亮到 --text */
+
 .footer__license {
   color: var(--meta);
   text-decoration: none;
-  border-bottom: 1px solid color-mix(in srgb, var(--meta) 45%, transparent);
+  border-bottom: 1px solid color-mix(in oklab, var(--meta) 45%, transparent);
   transition: color 0.25s ease, border-color 0.25s ease;
 }
+
 .footer__license:hover {
-  color: var(--text);
-  border-color: var(--text);
+  color: var(--ink);
+  border-color: var(--accent);
 }

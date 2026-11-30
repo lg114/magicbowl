@@ -1,116 +1,107 @@
 /* ============================================================
-   MagicBowl — 项目部分（projects）
-   /projects 独立页，极简文字列表风格，与 Blog 归档页一致
+   MagicBowl — 项目页（projects）
+   与首页、文章页严格共享 760px 左对齐列宽与暖炭墨节奏
    ============================================================ */
 
-/* 复用归档页容器节奏：内容层浮在网格之上 */
 .projects {
   position: relative;
   z-index: 2;
-  padding: var(--page-top) 24px 100px;
+  padding: var(--page-top) 24px 88px;
 }
-.projects .cards__inner {
+
+.projects__inner {
+  width: 100%;
+  max-width: var(--content-width);
   margin: 0 auto;
 }
-.projects .archive-page-header {
-  margin-bottom: 64px;
-}
-.archive-page-header--center {
-  text-align: center;
-}
-.projects__github {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 20px;
-  font-family: var(--sans);
-  font-size: 0.85rem;
-  font-weight: 500;
-  color: var(--meta);
-  text-decoration: none;
-  padding: 8px 18px;
-  border: 1px solid var(--card-border);
-  border-radius: 6px;
-  transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
-}
-.projects__github:hover {
-  color: var(--ink);
-  border-color: color-mix(in srgb, var(--card-border-hi) 60%, transparent);
-  background: rgba(128, 128, 128, 0.08);
-}
-.projects__github svg {
-  opacity: 0.85;
-}
 
-/* 项目列表：双列文字行（4～6 个项目时 2×N 比 3+1 更稳重，且说明行宽更舒展）。窄屏见文末。 */
+/* 项目列表：顶部细线起势，760px 内的克制双列文字行 */
 .projects-list {
-  position: relative;
+  margin: 0;
+  padding: 28px 0 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
   display: grid;
-  grid-template-columns: repeat(2, minmax(280px, 1fr));
-  gap: 20px 24px;
-  padding-top: 40px;
-  justify-content: center;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 36px;
 }
 
-/* 单个项目：名字 + 一句说明。静止时全亮（原先 0.6 会把整行洗淡），
-   hover 只加一层淡底。 */
 .project-item {
-  position: relative;
-  z-index: 1;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 8px 14px 14px;
+  gap: 8px;
+  height: 100%;
+  padding: 14px;
+  margin-inline: -14px;
   border-radius: 6px;
   background: transparent;
-  opacity: 1;
   text-decoration: none;
-  transition: background 0.2s ease-out;
+  transition: background-color 0.2s ease-out;
 }
-.project-item:hover {
-  background: rgba(136, 136, 136, 0.067);
+
+.project-item:hover,
+.project-item:focus-visible {
+  background: color-mix(in oklab, var(--ink) 4.5%, transparent);
 }
-.project-item__name {
+
+.project-item__head {
   display: flex;
   align-items: baseline;
-  gap: 6px;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.project-item__name {
   font-family: var(--sans);
-  font-size: 0.95rem;
+  font-size: 1.05rem;
   font-weight: 600;
-  line-height: 1.3;
+  line-height: 1.35;
   color: var(--ink);
   margin: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
+
+/* 外链箭头静止保持可读，hover 转向暖砂色并轻移 */
 .project-item__ext {
-  font-size: 0.8em;
+  font-size: 0.88rem;
   font-weight: 400;
   color: var(--meta);
-  opacity: 0.45;
-  transition: opacity 0.2s ease, color 0.2s ease, transform 0.2s ease;
+  transition: color 0.2s ease, transform 0.2s ease;
 }
+
 .project-item:hover .project-item__ext,
 .project-item:focus-visible .project-item__ext {
-  color: var(--ink);
-  opacity: 0.9;
-  transform: translate(1px, -1px);
+  color: var(--accent);
+  transform: translate(2px, -2px);
 }
+
 .project-item__desc {
   margin: 0;
   font-family: var(--sans);
-  font-size: 0.82rem;
-  line-height: 1.5;
-  color: var(--meta);
+  font-size: 0.92rem;
+  line-height: 1.65;
+  color: var(--text);
 }
 
-/* 窄屏 */
+.project-item__stack {
+  margin: auto 0 0;
+  padding-top: 4px;
+  font-family: var(--sans);
+  font-size: 0.8rem;
+  color: var(--meta);
+  letter-spacing: 0.01em;
+}
+
 @media (max-width: 680px) {
-  .projects { padding: var(--page-top) 20px 80px; }
-  .projects .archive-page-header { margin-bottom: 44px; }
+  .projects {
+    padding: var(--page-top) 20px 72px;
+  }
   .projects-list {
     grid-template-columns: 1fr;
-    gap: 12px;
+    gap: 10px;
+    padding-top: 20px;
+  }
+  .project-item {
+    margin: 0 -12px;
+    padding: 12px;
   }
 }

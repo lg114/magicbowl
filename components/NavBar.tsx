@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { siteConfig } from "../lib/site";
+import { useLocale } from "./LocaleProvider";
 
-// 右上角固定导航：站内项为文字（窄屏下换成图标）、社交外链为图标，无胶囊底。
-// 站内项 map siteConfig.nav（导航显示项的唯一来源）；
-// 当前页不做颜色区分，只有 hover 变白；点击当前页不重复跳转。
+// 右上角导航：站内栏目支持中英切换，通过极淡竖线与站外图标和语言切换键区隔；
+// 在文章详情页（/posts/[slug]）保持「文章 / Blog」高亮，不丢失位置感。
 function SocialIcon({ kind }: { kind: "github" | "x" }) {
   if (kind === "github") {
     return (
@@ -22,32 +22,11 @@ function SocialIcon({ kind }: { kind: "github" | "x" }) {
   );
 }
 
-// 站内项图标：仅在窄屏（≤680px）替代文字显示，故用通用图形而非品牌标。
-// 普通渲染函数（非组件），返回 JSX 或 null，便于按 href 直接判空。
-function renderNavGlyph(href: string) {
-  if (href === "/posts") {
-    // 文章 → 文档
-    return (
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z" />
-      </svg>
-    );
-  }
-  if (href === "/projects") {
-    // 项目 → 文件夹
-    return (
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-2z" />
-      </svg>
-    );
-  }
-  return null;
-}
-
 export default function NavBar() {
   const pathname = usePathname();
-  // 只按「完全等于当前路径」判断：文章页 /posts/xxx 下，Blog 项不算当前页
-  const isCurrent = (href: string) => pathname === href;
+  const { locale, toggleLocale } = useLocale();
+  const isActive = (href: string) =>
+    pathname === href || (href !== "/" && pathname.startsWith(`${href}/`));
 
   const socialLinks = [
     { kind: "github" as const, label: "GitHub", href: siteConfig.social.github },
@@ -55,45 +34,58 @@ export default function NavBar() {
   ];
 
   return (
-    // 导航文字与 aria-label 全是英文，标注出来免得读屏按 html 的 zh-CN 去念
-    <nav className="nav" lang="en" aria-label="Main navigation">
-      {siteConfig.nav.map((l) => {
-        const current = isCurrent(l.href);
-        const glyph = renderNavGlyph(l.href);
-        return (
-          <Link
-            key={l.href}
-            href={l.href}
-            className="nav__link"
-            aria-current={current ? "page" : undefined}
-            aria-label={l.label}
-            // 已经在这一页时不再重复跳转（否则会多推一条历史记录）
-            onClick={(e) => {
-              if (current) e.preventDefault();
-            }}
+    <nav className="nav" aria-label={locale === "en" ? "Primary" : "主栏"}>
+      <div className="nav__group">
+        {siteConfig.nav.map((l) => {
+          const exact = pathname === l.href;
+          const active = isActive(l.href);
+          return (
+            <Link
+              key={l.href}
+              href={l.href}
+              className="nav__link"
+              aria-current={exact ? "page" : active ? "true" : undefined}
+              onClick={(e) => {
+                if (exact) e.preventDefault();
+              }}
+            >
+              {locale === "en" ? l.labelEn : l.label}
+            </Link>
+          );
+        })}
+      </div>
+      <span className="nav__sep" aria-hidden="true" />
+      <div className="nav__group nav__group--icons">
+        {socialLinks.map((s) => (
+          <a
+            key={s.href}
+            className="nav__icon"
+            href={s.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={s.label}
           >
-            <span className="nav__label">{l.label}</span>
-            {glyph && <span className="nav__glyph">{glyph}</span>}
-          </Link>
-        );
-      })}
-      {socialLinks.map((s) => (
-        <a
-          key={s.href}
+            <SocialIcon kind={s.kind} />
+          </a>
+        ))}
+        <Link
+          href="/feed.xml"
           className="nav__icon"
-          href={s.href}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={s.label}
+          aria-label={locale === "en" ? "RSS Feed" : "RSS 订阅"}
         >
-          <SocialIcon kind={s.kind} />
-        </a>
-      ))}
-      <Link href="/feed.xml" className="nav__icon" aria-label="RSS Feed">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M6.18 15.64a2.18 2.18 0 0 1 2.18 2.18C8.36 19 7.38 20 6.18 20C5 20 4 19 4 17.82a2.18 2.18 0 0 1 2.18-2.18M4 4.44A15.56 15.56 0 0 1 19.56 20h-2.83A12.73 12.73 0 0 0 4 7.27V4.44m0 5.63a9.9 9.9 0 0 1 9.93 9.93h-2.84A7.06 7.06 0 0 0 4 12.9V10.07z" />
-        </svg>
-      </Link>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6.18 15.64a2.18 2.18 0 0 1 2.18 2.18C8.36 19 7.38 20 6.18 20C5 20 4 19 4 17.82a2.18 2.18 0 0 1 2.18-2.18M4 4.44A15.56 15.56 0 0 1 19.56 20h-2.83A12.73 12.73 0 0 0 4 7.27V4.44m0 5.63a9.9 9.9 0 0 1 9.93 9.93h-2.84A7.06 7.06 0 0 0 4 12.9V10.07z" />
+          </svg>
+        </Link>
+        <button
+          type="button"
+          className="nav__lang"
+          onClick={toggleLocale}
+          aria-label={locale === "zh" ? "Switch to English" : "切换到中文"}
+        >
+          {locale === "zh" ? "EN" : "中"}
+        </button>
+      </div>
     </nav>
   );
 }

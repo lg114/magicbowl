@@ -15,10 +15,11 @@ export const runtime = "nodejs";
 // 查询串决定画面内容，不能在构建期烘成一张静态图。
 export const dynamic = "force-dynamic";
 
-const BRAND_COLOR = "#b5b5b5";
-const BG = "#000000";
-const INK = "#f2f2f2";
-const META = "#6b6b6b";
+const BG = "#0c0b0a";
+const INK = "#ece7df";
+const TEXT = "#aba49a";
+const META = "#868076";
+const LINE = "#262421";
 
 const FONT_FILES = {
   inter400: "fonts/inter-400.ttf",
@@ -157,21 +158,21 @@ export async function GET(req: NextRequest) {
             style={{
               display: "flex",
               alignItems: "center",
-              gap: "12px",
-              marginBottom: "32px",
+              gap: "16px",
+              marginBottom: "36px",
             }}
           >
-            <div
-              style={{
-                width: "10px",
-                height: "10px",
-                borderRadius: "50%",
-                background: BRAND_COLOR,
-              }}
-            />
-            <span style={{ color: META, fontSize: "22px", letterSpacing: "2px" }}>
-              {siteConfig.name.toUpperCase()}
-            </span>
+            <svg width="28" height="40" viewBox="0 0 250 360">
+              <path
+                d="M197,28 C130,22 25,70 25,155 C25,195 80,240 125,240 C175,240 220,210 220,170 C220,150 200,135 172,135 C120,135 80,180 70,230 C66,300 110,345 212,331"
+                fill="none"
+                stroke={INK}
+                strokeWidth="12"
+                strokeLinecap="butt"
+                strokeLinejoin="round"
+              />
+            </svg>
+            <span style={{ color: META, fontSize: "22px" }}>{siteConfig.name}</span>
           </div>
 
           <div
@@ -179,8 +180,8 @@ export async function GET(req: NextRequest) {
               color: INK,
               fontSize: title.length > 30 ? "52px" : "64px",
               fontWeight: 700,
-              lineHeight: 1.2,
-              letterSpacing: "-1px",
+              lineHeight: 1.24,
+              letterSpacing: "-0.5px",
               marginBottom: "24px",
               display: "-webkit-box",
               WebkitLineClamp: 3,
@@ -194,9 +195,9 @@ export async function GET(req: NextRequest) {
           {subtitle && (
             <div
               style={{
-                color: META,
+                color: TEXT,
                 fontSize: "24px",
-                lineHeight: 1.5,
+                lineHeight: 1.55,
                 display: "-webkit-box",
                 WebkitLineClamp: 2,
                 WebkitBoxOrient: "vertical",
@@ -207,30 +208,23 @@ export async function GET(req: NextRequest) {
             </div>
           )}
 
-          {date && (
-            <div
-              style={{
-                position: "absolute",
-                bottom: "60px",
-                right: "72px",
-                color: META,
-                fontSize: "20px",
-              }}
-            >
-              {date}
-            </div>
-          )}
-
           <div
             style={{
               position: "absolute",
-              bottom: "60px",
+              bottom: "56px",
               left: "72px",
+              right: "72px",
+              paddingTop: "20px",
+              borderTop: `1px solid ${LINE}`,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
               color: META,
-              fontSize: "18px",
+              fontSize: "19px",
             }}
           >
-            {siteConfig.url.replace("https://", "")}
+            <span>{siteConfig.url.replace("https://", "")}</span>
+            {date ? <span>{date}</span> : <span />}
           </div>
         </div>
       ),
