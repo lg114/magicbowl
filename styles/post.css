@@ -191,6 +191,11 @@
   height: auto;
   margin: 1.8em 0;
   border-radius: 8px;
+  cursor: zoom-in;
+  transition: opacity 0.2s ease;
+}
+.post__body img:hover {
+  opacity: 0.94;
 }
 
 /* 分隔线：书籍传统的居中三星号分隔，且对读屏静默 */
@@ -473,5 +478,185 @@
   .toc,
   .codeblock__bar {
     transition: none;
+  }
+}
+
+/* ---- 正文图片原生 <dialog> 轻放大灯箱 ---- */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  max-width: min(92vw, 1120px);
+  max-height: 82dvh;
+  padding: 0;
+  border: none;
+  background: transparent;
+  overflow: visible;
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 0.24s;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  transition-behavior: allow-discrete;
+  @media (prefers-reduced-motion: no-preference) {
+    transform: scale(0.95);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition-duration: 0.1s;
+  }
+}
+
+.lightbox::backdrop {
+  background-color: rgba(12, 11, 10, 0);
+  backdrop-filter: blur(0px);
+  transition-property: background-color, backdrop-filter, display, overlay;
+  transition-duration: 0.24s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+  @media (prefers-reduced-motion: reduce) {
+    transition-duration: 0.1s;
+  }
+}
+
+.lightbox[open]:where(:not([data-closing])) {
+  opacity: 1;
+  @starting-style {
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    transform: scale(1);
+    @starting-style {
+      transform: scale(0.95);
+    }
+  }
+  &::backdrop {
+    background-color: rgba(12, 11, 10, 0.84);
+    backdrop-filter: blur(6px);
+    @starting-style {
+      background-color: rgba(12, 11, 10, 0);
+      backdrop-filter: blur(0px);
+    }
+  }
+}
+
+.lightbox__figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.lightbox__img {
+  display: block;
+  max-width: min(92vw, 1120px);
+  max-height: calc(82dvh - 40px);
+  width: auto;
+  height: auto;
+  border-radius: 10px;
+  border: 1px solid var(--card-border);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+}
+
+.lightbox__caption {
+  font-family: var(--sans);
+  font-size: 0.86rem;
+  color: var(--text);
+  text-align: center;
+}
+
+/* 放在图片右上角外侧的暗区里，既保留原生 closedby="any" 遮罩区域，又绝不遮挡图片内容 */
+.lightbox__close {
+  position: absolute;
+  top: -46px;
+  right: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--bg-sunken) 90%, transparent);
+  border: 1px solid var(--card-border);
+  color: var(--text);
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease;
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      color 0.2s ease,
+      border-color 0.2s ease,
+      transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+}
+
+.lightbox__close:hover {
+  color: var(--ink);
+  border-color: var(--card-border-hi);
+}
+
+.lightbox__close:active {
+  @media (prefers-reduced-motion: no-preference) {
+    transform: scale(0.9);
+  }
+}
+
+/* ---- 长文右下角「回到顶部」轻按钮 ---- */
+.back-to-top {
+  position: fixed;
+  right: max(22px, env(safe-area-inset-right));
+  bottom: max(26px, env(safe-area-inset-bottom));
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--bg-sunken) 88%, transparent);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--card-border);
+  color: var(--meta);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease, color 0.2s ease, border-color 0.2s ease;
+  @media (prefers-reduced-motion: no-preference) {
+    transform: translateY(8px);
+    transition:
+      opacity 0.22s ease,
+      color 0.2s ease,
+      border-color 0.2s ease,
+      transform 0.3s cubic-bezier(0.34, 1.45, 0.64, 1);
+  }
+}
+
+.back-to-top[data-visible="true"] {
+  opacity: 1;
+  pointer-events: auto;
+  @media (prefers-reduced-motion: no-preference) {
+    transform: translateY(0);
+  }
+}
+
+.back-to-top:hover {
+  color: var(--ink);
+  border-color: color-mix(in oklab, var(--accent) 45%, var(--card-border));
+}
+
+.back-to-top:hover svg {
+  @media (prefers-reduced-motion: no-preference) {
+    transform: translateY(-1.5px);
+  }
+}
+
+.back-to-top svg {
+  display: block;
+  @media (prefers-reduced-motion: no-preference) {
+    transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+}
+
+.back-to-top:active {
+  @media (prefers-reduced-motion: no-preference) {
+    transform: scale(0.9);
   }
 }

@@ -66,3 +66,60 @@
   color: var(--ink);
   border-bottom-color: var(--accent);
 }
+
+/* 邮箱一键复制：纯行内按钮，绝不引发行宽变化或折行 */
+.intro__email {
+  display: inline;
+  background: none;
+  border-top: 0;
+  border-left: 0;
+  border-right: 0;
+  padding: 0 0 1px;
+  font: inherit;
+  line-height: inherit;
+  cursor: pointer;
+}
+
+/* 顶部居中轻提示（Toast）：脱离文档流，出现 1.8 秒后柔和收起 */
+.copy-toast {
+  position: fixed;
+  top: max(26px, env(safe-area-inset-top));
+  left: 50%;
+  z-index: 150;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--bg-sunken) 92%, transparent);
+  backdrop-filter: blur(10px);
+  border: 1px solid color-mix(in oklab, var(--accent) 30%, var(--card-border));
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  font-family: var(--sans);
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--ink);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateX(-50%);
+  transition: opacity 0.22s ease;
+  @media (prefers-reduced-motion: no-preference) {
+    transform: translate(-50%, -8px) scale(0.97);
+    transition:
+      opacity 0.22s ease,
+      transform 0.3s cubic-bezier(0.22, 1.2, 0.36, 1);
+  }
+}
+
+.copy-toast[data-visible="true"] {
+  opacity: 1;
+  @media (prefers-reduced-motion: no-preference) {
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+.copy-toast__icon {
+  display: block;
+  color: var(--accent);
+}

@@ -110,9 +110,9 @@ export default function InteractiveDotGrid() {
 
       // 更新点击涟漪
       for (let i = ripples.length - 1; i >= 0; i--) {
-        ripples[i].radius += 7.5;
-        ripples[i].strength *= 0.93;
-        if (ripples[i].strength < 0.04 || ripples[i].radius > 340) {
+        ripples[i].radius += 8;
+        ripples[i].strength *= 0.945;
+        if (ripples[i].strength < 0.04 || ripples[i].radius > 540) {
           ripples.splice(i, 1);
         }
       }
@@ -222,6 +222,16 @@ export default function InteractiveDotGrid() {
       wake();
     };
 
+    const onCustomRipple = (event: Event) => {
+      if (reducedMotion) return;
+      const detail = (event as CustomEvent<{ x?: number; y?: number }>).detail;
+      const x = typeof detail?.x === "number" ? detail.x : 48;
+      const y = typeof detail?.y === "number" ? detail.y : 48;
+      ripples.push({ x, y, radius: 10, strength: 1.15 });
+      if (ripples.length > 3) ripples.shift();
+      wake();
+    };
+
     const onResize = () => {
       buildGrid();
       drawStatic();
@@ -246,6 +256,7 @@ export default function InteractiveDotGrid() {
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     document.addEventListener("pointerleave", onPointerLeave);
     window.addEventListener("pointerdown", onPointerDown, { passive: true });
+    window.addEventListener("magicbowl:ripple", onCustomRipple);
     window.addEventListener("resize", onResize, { passive: true });
     reducedMotionQuery.addEventListener("change", onMotionChange);
 
@@ -254,6 +265,7 @@ export default function InteractiveDotGrid() {
       window.removeEventListener("pointermove", onPointerMove);
       document.removeEventListener("pointerleave", onPointerLeave);
       window.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("magicbowl:ripple", onCustomRipple);
       window.removeEventListener("resize", onResize);
       reducedMotionQuery.removeEventListener("change", onMotionChange);
     };

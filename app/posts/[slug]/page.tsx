@@ -7,6 +7,8 @@ import { formatFullDate } from "../../../types/post";
 import TableOfContents from "../../../components/TableOfContents";
 import ReadingProgress from "../../../components/ReadingProgress";
 import CodeBlockTools from "../../../components/CodeBlockTools";
+import ImageLightbox from "../../../components/ImageLightbox";
+import BackToTop from "../../../components/BackToTop";
 import { LocaleText } from "../../../components/LocaleProvider";
 
 export const dynamicParams = false;
@@ -70,6 +72,8 @@ export default async function PostPage({
     <>
       <ReadingProgress />
       <CodeBlockTools />
+      <ImageLightbox />
+      <BackToTop />
       <main className="post-wrap">
         <article className="post">
           <script

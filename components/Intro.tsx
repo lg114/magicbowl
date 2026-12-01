@@ -1,18 +1,76 @@
 "use client";
 
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { siteConfig } from "../lib/site";
 import { useLocale } from "./LocaleProvider";
 import InteractiveDotGrid from "./InteractiveDotGrid";
 
-// 首页：挂载交互式引力点阵（切换语言时保持 canvas 稳定不重挂），支持中英无缝切换。
+// 首页：挂载交互式引力点阵（切换语言时保持 canvas 稳定不重挂），支持中英切换与邮箱一键复制。
 export default function Intro() {
   const { locale } = useLocale();
   const emailAddress = siteConfig.social.email.replace(/^mailto:/, "");
+  const [copied, setCopied] = useState(false);
+  const timerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  const handleCopyEmail = useCallback(async () => {
+    try {
+      await navigator.clipboard.writeText(emailAddress);
+      setCopied(true);
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+      timerRef.current = window.setTimeout(() => {
+        setCopied(false);
+      }, 1800);
+    } catch {
+      // 剪贴板不可用时退回 mailto
+      window.location.href = siteConfig.social.email;
+    }
+  }, [emailAddress]);
+
+  const emailButton = (
+    <button
+      type="button"
+      className="intro__link intro__email"
+      onClick={handleCopyEmail}
+      aria-label={locale === "en" ? `Copy email ${emailAddress}` : `复制邮箱 ${emailAddress}`}
+    >
+      {emailAddress}
+    </button>
+  );
 
   return (
     <section className="intro" lang={locale === "en" ? "en" : undefined}>
       <InteractiveDotGrid />
+      <div
+        className="copy-toast"
+        data-visible={copied}
+        aria-hidden={!copied}
+      >
+        <svg
+          className="copy-toast__icon"
+          viewBox="0 0 16 16"
+          width="13"
+          height="13"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M3.2 8.4L6.4 11.6L12.8 4.8" />
+        </svg>
+        <span>{locale === "en" ? "Email copied" : "已复制邮箱"}</span>
+      </div>
+      <span className="sr-only" role="status" aria-live="polite">
+        {copied ? (locale === "en" ? "Email copied" : "已复制邮箱") : ""}
+      </span>
       <div className="intro__inner">
         {locale === "en" ? (
           <>
@@ -66,11 +124,7 @@ export default function Intro() {
               >
                 X
               </a>{" "}
-              is the fastest way to reach me. You can also email me at{" "}
-              <a className="intro__link" href={siteConfig.social.email}>
-                {emailAddress}
-              </a>
-              .
+              is the fastest way to reach me. You can also email me at {emailButton}.
             </p>
           </>
         ) : (
@@ -118,11 +172,7 @@ export default function Intro() {
               >
                 X
               </a>{" "}
-              找我最快，也可以写邮件到{" "}
-              <a className="intro__link" href={siteConfig.social.email}>
-                {emailAddress}
-              </a>
-              。
+              找我最快，也可以写邮件到 {emailButton}。
             </p>
           </>
         )}
