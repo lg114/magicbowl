@@ -1,16 +1,29 @@
-import type { Project } from "../types/project";
+import type { Metadata } from "next";
+
+export type ProjectGlyphKind = "draftboard" | "ragmate" | "magicbowl" | "bagger" | "markdown";
+
+export interface Project {
+  name: string;
+  desc: string;
+  descEn: string;
+  stack?: string;
+  glyph?: ProjectGlyphKind;
+  repo?: string;
+}
+
+// 单笔画 G/C Monogram SVG path：全站（顶部标识、项目图标、OG 分享图）共享唯一数据源
+export const BRAND_PATH =
+  "M197,28 C130,22 25,70 25,155 C25,195 80,240 125,240 C175,240 220,210 220,170 C220,150 200,135 172,135 C120,135 80,180 70,230 C66,300 110,345 212,331";
 
 export const siteConfig = {
   name: "MagicBowl",
   title: "MagicBowl",
   description: "Gc 的个人网站，记录读书、随笔、项目与日常思考。",
   author: "Gc",
-  // 部署后的站点地址，用于 SEO / sitemap / canonical
+  // 部署后的站点地址，用于 SEO / sitemap / canonical / RSS
   url: "https://www.magicbowl.tech",
   locale: "zh-CN",
-  // 页脚「2020–Present」的起始年份
   startYear: 2020,
-  // 导航显示项：支持中英切换，窄屏下同样保留清晰文字
   nav: [
     { href: "/posts", label: "文章", labelEn: "Blog" },
     { href: "/projects", label: "项目", labelEn: "Projects" },
@@ -19,7 +32,8 @@ export const siteConfig = {
     {
       name: "Draftboard",
       desc: "本地优先的演示文稿工作台，从原始资料生成可溯源大纲，按真实字体校验排版并导出可编辑 PPTX 与 PDF。",
-      descEn: "Local-first workbench turning source materials into editable PowerPoint decks with traceable outlines and real-font overflow checks.",
+      descEn:
+        "Local-first workbench turning source materials into editable PowerPoint decks with traceable outlines and real-font overflow checks.",
       stack: "Python · Next.js · PPTX",
       glyph: "draftboard",
       repo: "https://github.com/lg114/draftboard",
@@ -64,4 +78,37 @@ export const siteConfig = {
   },
 };
 
-export type SiteConfig = typeof siteConfig;
+export function buildPageMetadata({
+  title,
+  description,
+  path,
+  ogImage,
+  type = "website",
+}: {
+  title: string;
+  description: string;
+  path: string;
+  ogImage: string;
+  type?: "website" | "article";
+}): Metadata {
+  const canonical = `${siteConfig.url}${path}`;
+  const fullTitle = title === siteConfig.name ? title : `${title} - ${siteConfig.name}`;
+  return {
+    title,
+    description,
+    alternates: { canonical },
+    openGraph: {
+      type,
+      url: canonical,
+      title: fullTitle,
+      description,
+      images: [{ url: ogImage, width: 1200, height: 630, alt: fullTitle }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: fullTitle,
+      description,
+      images: [ogImage],
+    },
+  };
+}

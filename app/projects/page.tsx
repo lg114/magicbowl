@@ -1,29 +1,16 @@
-import type { Metadata } from "next";
-import { siteConfig } from "../../lib/site";
+import { buildPageMetadata, siteConfig } from "../../lib/site";
+import { LocaleText } from "../../components/LocaleText";
 import ProjectCard from "../../components/ProjectCard";
-import { LocaleText } from "../../components/LocaleProvider";
+import SpotlightGrid from "../../components/SpotlightGrid";
 
-export const metadata: Metadata = {
+export const metadata = buildPageMetadata({
   title: "项目",
   description: "Gc 做过和正在折腾的项目作品集。",
-  alternates: { canonical: `${siteConfig.url}/projects` },
-  openGraph: {
-    title: "项目 - MagicBowl",
-    description: "Gc 做过和正在折腾的项目作品集。",
-    type: "website",
-    images: [{ url: "/api/og?title=%E9%A1%B9%E7%9B%AE", width: 1200, height: 630, alt: "项目 - MagicBowl" }],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "项目 - MagicBowl",
-    description: "Gc 做过和正在折腾的项目作品集。",
-    images: ["/api/og?title=%E9%A1%B9%E7%9B%AE"],
-  },
-};
+  path: "/projects",
+  ogImage: "/og/projects.png",
+});
 
-// 项目页：舒展的居中标题 + 920px 双列微光卡片展台
 export default function ProjectsPage() {
-  const projects = siteConfig.projects;
   return (
     <main className="projects">
       <div className="projects__inner">
@@ -47,13 +34,13 @@ export default function ProjectsPage() {
             <LocaleText zh=" 上。" en="." />
           </p>
         </header>
-        <ul className="projects-list" role="list">
-          {projects.map((p) => (
+        <SpotlightGrid>
+          {siteConfig.projects.map((p) => (
             <li key={p.name}>
               <ProjectCard project={p} />
             </li>
           ))}
-        </ul>
+        </SpotlightGrid>
       </div>
     </main>
   );

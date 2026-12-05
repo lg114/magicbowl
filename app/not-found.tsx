@@ -1,7 +1,6 @@
 import Link from "next/link";
-import { LocaleText } from "../components/LocaleProvider";
+import { LocaleText } from "../components/LocaleText";
 
-// 全局 404：延续全站暖炭墨与克制语感，支持中英切换
 export default function NotFound() {
   return (
     <main className="notfound">

@@ -1,21 +1,19 @@
 import postsData from "./posts-data.json";
 import type { Post, PostMeta } from "../types/post";
 
-export type { Post, PostMeta } from "../types/post";
+export type { Post, PostHeading, PostMeta } from "../types/post";
 
 export function getPostSlugs(): string[] {
-  return postsData.map((p) => p.slug + ".md");
+  return postsData.map((p) => p.slug);
 }
 
 export function getPostBySlug(slug: string): Post | null {
   const realSlug = slug.replace(/\.md$/, "");
-  const post = postsData.find((p) => p.slug === realSlug);
-  if (!post) return null;
-  return post as Post;
+  return (postsData.find((p) => p.slug === realSlug) as Post | undefined) ?? null;
 }
 
 export function getAllPosts(): PostMeta[] {
-  return postsData.map(({ html, headings, ...meta }) => meta);
+  return postsData.map(({ html: _h, headings: _hd, ...meta }) => meta);
 }
 
 export function getAllPostsFull(): Post[] {

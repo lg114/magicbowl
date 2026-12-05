@@ -1,254 +1,95 @@
-/* ============================================================
-   MagicBowl — 顶部 UI（chrome）
-   左上角单笔画 G/C monogram + 右上角弹簧手感导航与机械滑块语言开关
-   ============================================================ */
-
 .nav {
-  position: absolute;
-  top: max(28px, env(safe-area-inset-top));
-  right: max(28px, env(safe-area-inset-right));
-  z-index: 100;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 6px;
+  position: absolute; top: max(28px, env(safe-area-inset-top)); right: max(28px, env(safe-area-inset-right));
+  z-index: 100; display: flex; align-items: center; gap: 16px; padding: 6px;
 }
+.nav__group { display: flex; align-items: center; gap: 18px; }
+.nav__group--icons { gap: 10px; }
+.nav__sep { width: 1px; height: 14px; background: var(--line); }
 
-.nav__group {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-}
-
-.nav__group--icons {
-  gap: 10px;
-}
-
-.nav__sep {
-  width: 1px;
-  height: 14px;
-  background: var(--line);
-}
-
-/* 站内导航项：达标对比度 + 激活态底线微动效 + 按下弹簧压感 */
 .nav__link {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-block-size: 28px;
-  min-inline-size: 28px;
-  font-family: var(--sans);
-  font-size: 0.95rem;
-  font-weight: 400;
-  color: var(--meta);
-  text-decoration: none;
-  padding: 4px 2px;
-  transition: color 0.2s ease;
-  @media (prefers-reduced-motion: no-preference) {
-    transition: color 0.2s ease, transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
-}
-
-.nav__link::after {
-  content: "";
-  position: absolute;
-  left: 2px;
-  right: 2px;
-  bottom: 1px;
-  height: 1.5px;
-  border-radius: 999px;
-  background: var(--accent);
-  transform: scaleX(0);
-  transform-origin: center;
-  opacity: 0;
-  transition: opacity 0.2s ease;
-  @media (prefers-reduced-motion: no-preference) {
+  position: relative; display: inline-flex; align-items: center; justify-content: center;
+  min-block-size: 28px; min-inline-size: 28px; font-size: 0.95rem; color: var(--meta);
+  text-decoration: none; padding: 4px 2px;
+  transition: color 0.2s ease, transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1);
+  &::after {
+    content: ""; position: absolute; left: 2px; right: 2px; bottom: 1px; height: 1.5px; border-radius: 999px;
+    background: var(--accent); transform: scaleX(0); opacity: 0;
     transition: transform 0.34s cubic-bezier(0.34, 1.45, 0.64, 1), opacity 0.2s ease;
   }
-}
-
-.nav__link:hover,
-.nav__link[aria-current="page"],
-.nav__link[aria-current="true"] {
-  color: var(--ink);
-}
-
-.nav__link[aria-current="page"]::after,
-.nav__link[aria-current="true"]::after {
-  transform: scaleX(1);
-  opacity: 0.85;
-}
-
-.nav__link:active {
-  @media (prefers-reduced-motion: no-preference) {
-    transform: scale(0.93);
-  }
+  &:is(:hover, [aria-current="page"], [aria-current="true"]) { color: var(--ink); }
+  &:is([aria-current="page"], [aria-current="true"])::after { transform: scaleX(1); opacity: 0.85; }
+  &:active { transform: scale(0.93); }
 }
 
 .nav__icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-block-size: 28px;
-  min-inline-size: 28px;
-  color: var(--meta);
-  padding: 4px;
-  border-radius: 6px;
-  transition: color 0.2s ease, background-color 0.2s ease;
-  @media (prefers-reduced-motion: no-preference) {
-    transition:
-      color 0.2s ease,
-      background-color 0.2s ease,
-      transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
+  display: inline-flex; align-items: center; justify-content: center; min-block-size: 28px; min-inline-size: 28px;
+  color: var(--meta); padding: 4px; border-radius: 6px;
+  transition: color 0.2s ease, background-color 0.2s ease, transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+  &:hover { color: var(--ink); background: color-mix(in oklab, var(--ink) 6%, transparent); transform: translateY(-1px); }
+  &:active { transform: scale(0.9); }
+  & svg { display: block; width: 18px; height: 18px; fill: currentColor; }
 }
 
-.nav__icon:hover {
-  color: var(--ink);
-  background: color-mix(in oklab, var(--ink) 6%, transparent);
-  @media (prefers-reduced-motion: no-preference) {
-    transform: translateY(-1px);
-  }
-}
-
-.nav__icon:active {
-  @media (prefers-reduced-motion: no-preference) {
-    transform: scale(0.9);
-  }
-}
-
-.nav__icon svg {
-  display: block;
-  width: 18px;
-  height: 18px;
-  fill: currentColor;
-}
-
-/* 机械拨片手感的「中 / EN」滑块切换 */
 .lang-switch {
-  position: relative;
-  display: inline-grid;
-  grid-template-columns: 1fr 1fr;
-  align-items: center;
-  min-block-size: 28px;
-  min-inline-size: 58px;
-  padding: 2px;
-  margin-left: 4px;
-  border-radius: 999px;
-  background: var(--bg-sunken);
-  border: 1px solid var(--card-border);
-  cursor: pointer;
-  user-select: none;
+  position: relative; display: inline-grid; grid-template-columns: 1fr 1fr; align-items: center;
+  min-block-size: 28px; min-inline-size: 58px; padding: 2px; margin-left: 4px; border-radius: 999px;
+  background: var(--bg-sunken); border: 1px solid var(--card-border); cursor: pointer; user-select: none;
   box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45);
-  transition: border-color 0.2s ease;
-  @media (prefers-reduced-motion: no-preference) {
-    transition: border-color 0.2s ease, transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
+  transition: border-color 0.2s ease, transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+  &:hover { border-color: var(--card-border-hi); }
+  &:active { transform: scale(0.94); }
 }
-
-.lang-switch:hover {
-  border-color: var(--card-border-hi);
-}
-
-.lang-switch:active {
-  @media (prefers-reduced-motion: no-preference) {
-    transform: scale(0.94);
-  }
-}
-
 .lang-switch__thumb {
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: calc(50% - 2px);
-  height: calc(100% - 4px);
-  border-radius: 999px;
+  position: absolute; top: 2px; left: 2px; width: calc(50% - 2px); height: calc(100% - 4px); border-radius: 999px;
   background: color-mix(in oklab, var(--ink) 13%, var(--bg-sunken));
   border: 1px solid color-mix(in oklab, var(--accent) 28%, transparent);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    0 1px 3px rgba(0, 0, 0, 0.4);
-  pointer-events: none;
-  transform: translateX(0);
-  @media (prefers-reduced-motion: no-preference) {
-    transition: transform 0.36s cubic-bezier(0.34, 1.48, 0.64, 1);
-  }
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 1px 3px rgba(0, 0, 0, 0.4);
+  pointer-events: none; transition: transform 0.36s cubic-bezier(0.34, 1.48, 0.64, 1);
 }
-
-.lang-switch[data-locale="en"] .lang-switch__thumb {
-  transform: translateX(100%);
-}
-
+html[data-locale="en"] .lang-switch__thumb { transform: translateX(100%); }
 .lang-switch__opt {
-  position: relative;
-  z-index: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0 5px;
-  font-family: var(--sans);
-  font-size: 0.72rem;
-  font-weight: 500;
-  line-height: 1;
-  color: var(--meta);
-  transition: color 0.2s ease;
+  position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center;
+  padding: 0 5px; font-size: 0.72rem; font-weight: 500; line-height: 1; color: var(--meta); transition: color 0.2s ease;
 }
+html:not([data-locale="en"]) .lang-switch__opt[data-lang="zh"],
+html[data-locale="en"] .lang-switch__opt[data-lang="en"] { color: var(--ink); }
 
-.lang-switch__opt[data-active="true"] {
-  color: var(--ink);
-}
-
-/* 左上角站点标识：G/C 单笔画 monogram */
 .brand {
-  position: absolute;
-  top: max(28px, env(safe-area-inset-top));
-  left: max(28px, env(safe-area-inset-left));
-  z-index: 100;
-  display: flex;
-  align-items: center;
-  padding: 6px;
-  color: var(--ink);
-  text-decoration: none;
-  transition: color 0.25s ease;
-  @media (prefers-reduced-motion: no-preference) {
-    transition: color 0.25s ease, transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
+  position: absolute; top: max(28px, env(safe-area-inset-top)); left: max(28px, env(safe-area-inset-left));
+  z-index: 100; display: flex; align-items: center; padding: 6px; color: var(--ink); text-decoration: none;
+  transition: color 0.25s ease, transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+  &:hover { color: var(--accent); transform: scale(1.04); }
+  &:active { transform: scale(0.94); }
 }
-
-.brand:hover {
-  color: var(--accent);
-  @media (prefers-reduced-motion: no-preference) {
-    transform: scale(1.04);
-  }
-}
-
-.brand:active {
-  @media (prefers-reduced-motion: no-preference) {
-    transform: scale(0.94);
-  }
-}
-
-.brand__mark {
-  display: block;
-  height: 40px;
-  width: auto;
-}
-
+.brand__mark { display: block; height: 40px; width: auto; }
 .brand__mark path {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 8;
-  stroke-linecap: butt;
-  stroke-linejoin: round;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 0;
-  @media (prefers-reduced-motion: no-preference) {
-    animation: brandDraw 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
+  fill: none; stroke: currentColor; stroke-width: 8; stroke-linecap: butt; stroke-linejoin: round;
+  stroke-dasharray: 1; animation: brandDraw 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes brandDraw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+.footer { position: relative; z-index: 2; padding: 24px 24px 40px; }
+.footer__inner { width: 100%; max-width: var(--content-width); margin: 0 auto; text-align: center; }
+.footer__copy { font-size: 0.84rem; color: var(--meta); letter-spacing: 0.01em; }
+.footer__license {
+  color: var(--meta); text-decoration: none;
+  border-bottom: 1px solid color-mix(in oklab, var(--meta) 45%, transparent);
+  transition: color 0.25s ease, border-color 0.25s ease;
+  &:hover { color: var(--ink); border-color: var(--accent); }
 }
 
-@keyframes brandDraw {
-  from { stroke-dashoffset: 1; }
-  to   { stroke-dashoffset: 0; }
+@media (max-width: 680px) {
+  .nav { top: max(18px, env(safe-area-inset-top)); right: max(18px, env(safe-area-inset-right)); gap: 12px; padding: 4px; }
+  .nav__group { gap: 14px; }
+  .nav__group--icons { gap: 8px; }
+  .brand { top: max(18px, env(safe-area-inset-top)); left: max(18px, env(safe-area-inset-left)); padding: 4px; }
+  .brand__mark { height: 34px; }
+}
+@media (max-width: 480px) {
+  .nav { gap: 10px; }
+  .nav__group { gap: 12px; }
+  .nav__group--icons { gap: 6px; }
+  .nav__link { font-size: 0.9rem; }
+  .nav__icon svg { width: 17px; height: 17px; }
+  .lang-switch { min-inline-size: 52px; min-block-size: 26px; margin-left: 2px; }
 }

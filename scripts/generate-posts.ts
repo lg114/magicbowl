@@ -1,282 +1,148 @@
-import fs from "fs";
-import path from "path";
+import fs from "node:fs";
+import path from "node:path";
 import matter from "gray-matter";
-import { marked } from "marked";
+import { Marked, type Token } from "marked";
 import { createHighlighter } from "shiki";
 import sharp from "sharp";
+import type { Post, PostHeading } from "../types/post";
 
 const POSTS_DIR = path.join(process.cwd(), "content", "posts");
 const OUT_FILE = path.join(process.cwd(), "lib", "posts-data.json");
+const HIGHLIGHT_LANGS = [
+  "typescript", "javascript", "tsx", "jsx", "json", "jsonc", "bash", "shell", "shellscript",
+  "python", "go", "rust", "sql", "css", "html", "xml", "yaml", "toml", "markdown", "diff",
+  "dockerfile", "plaintext", "text", "c", "cpp", "java", "kotlin", "swift", "lua",
+];
+const UNSAFE_URI = /^(?:javascript|vbscript|data):/i;
+const imageMetaCache = new Map<string, { width: number; height: number } | null>();
 
-interface PostFrontmatter {
-  title?: string;
-  date?: string | Date;
-  category?: string;
-  tags?: string[];
-  excerpt?: string;
-}
+const escAttr = (s: string) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const unescText = (s: string) => s.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+const isLocalRaster = (src: string) => src.startsWith("/") && !src.startsWith("//") && !src.startsWith("/_next/image") && !src.split(/[?#]/)[0].toLowerCase().endsWith(".svg");
 
-interface PostData {
-  slug: string;
-  title: string;
-  date: string;
-  category: string;
-  tags: string[];
-  excerpt: string;
-  readingTime: number;
-  html: string;
-  headings: { id: string; text: string; level: number }[];
-}
-
-function toISODate(d: string | Date | undefined): string {
+function toISODate(d: unknown): string {
   if (!d) return "";
-  if (typeof d === "string") {
-    const parsed = new Date(d);
-    if (Number.isNaN(parsed.getTime())) return d;
-    d = parsed;
-  }
-  if (d instanceof Date) {
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, "0");
-    const day = String(d.getDate()).padStart(2, "0");
-    return `${y}-${m}-${day}`;
-  }
-  return "";
+  if (typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d.trim())) return d.trim();
+  const parsed = d instanceof Date ? d : new Date(String(d));
+  if (Number.isNaN(parsed.getTime())) return typeof d === "string" ? d : "";
+  return `${parsed.getUTCFullYear()}-${String(parsed.getUTCMonth() + 1).padStart(2, "0")}-${String(parsed.getUTCDate()).padStart(2, "0")}`;
 }
 
 function estimateReadingTime(md: string): number {
-  const text = md
-    .replace(/```[\s\S]*?```/g, " ")
-    .replace(/`[^`]*`/g, " ")
-    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
-    .replace(/[#>*_~|]/g, " ");
-  const cjk = (text.match(/[\u3400-\u9fff]/g) ?? []).length;
-  const latin = (text.replace(/[\u3400-\u9fff]/g, " ").match(/[A-Za-z0-9'’]+/g) ?? []).length;
+  const clean = md.replace(/```[\s\S]*?```/g, " ").replace(/`[^`]*`/g, " ").replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[#>*_~|]/g, " ");
+  const cjk = (clean.match(/[\u3400-\u9fff]/g) ?? []).length;
+  const latin = (clean.replace(/[\u3400-\u9fff]/g, " ").match(/[A-Za-z0-9'’]+/g) ?? []).length;
   return Math.max(1, Math.round(cjk / 400 + latin / 220));
 }
 
-function slugifyHeading(text: string): string {
-  return text
-    .toLowerCase()
-    .replace(/[^\w\s\u4e00-\u9fff-]/g, "")
-    .replace(/\s+/g, "-")
-    .replace(/-+/g, "-")
-    .replace(/^-|-$/g, "");
+function uniqueId(text: string, seen: Map<string, number>): string {
+  const base = text.toLowerCase().replace(/[^\w\s\u4e00-\u9fff-]/g, "").trim().replace(/\s+/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "") || "section";
+  const count = (seen.get(base) ?? 0) + 1;
+  seen.set(base, count);
+  return count === 1 ? base : `${base}-${count}`;
 }
 
-function sanitizeHtml(html: string): string {
-  return html
-    .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, "")
-    .replace(/\son\w+\s*=\s*"[^"]*"/gi, "")
-    .replace(/\son\w+\s*=\s*'[^']*'/gi, "")
-    .replace(/javascript\s*:/gi, "");
+async function probeImage(src: string) {
+  const clean = src.split(/[?#]/)[0];
+  if (imageMetaCache.has(clean)) return imageMetaCache.get(clean) ?? null;
+  let size: { width: number; height: number } | null = null;
+  try {
+    const m = await sharp(path.join(process.cwd(), "public", clean)).metadata();
+    if (m.width && m.height) size = { width: m.width, height: m.height };
+  } catch (err) {
+    console.warn(`Image size probe failed for ${src}:`, err);
+  }
+  imageMetaCache.set(clean, size);
+  return size;
 }
 
-async function applyMdxTransforms(html: string): Promise<string> {
-  html = html.replace(/<(h[23])>(.*?)<\/\1>/gi, (_, tag: string, inner: string) => {
-    const text = inner.replace(/<[^>]+>/g, "");
-    const id = slugifyHeading(text);
-    return `<${tag} id="${id}"><a class="post__heading-anchor" href="#${id}" aria-label="复制本节链接">#</a>${inner}</${tag}>`;
+type Highlighter = Awaited<ReturnType<typeof createHighlighter>>;
+
+async function compilePost(md: string, highlighter: Highlighter | null): Promise<{ html: string; headings: PostHeading[] }> {
+  const headings: PostHeading[] = [];
+  const seenIds = new Map<string, number>();
+  const parser = new Marked({ gfm: true, breaks: false, async: true });
+
+  parser.use({
+    async walkTokens(token: Token) {
+      if (token.type === "image" && typeof token.href === "string" && isLocalRaster(token.href)) await probeImage(token.href);
+    },
+    renderer: {
+      heading({ tokens, depth }) {
+        const inner = this.parser.parseInline(tokens);
+        if (depth !== 2 && depth !== 3) return `<h${depth}>${inner}</h${depth}>\n`;
+        const plain = unescText(inner.replace(/<[^>]+>/g, "").trim());
+        const id = uniqueId(plain, seenIds);
+        if (plain) headings.push({ id, text: plain, level: depth });
+        return `<h${depth} id="${id}"><a class="post__heading-anchor" href="#${id}" aria-label="复制本节链接">#</a>${inner}</h${depth}>\n`;
+      },
+      blockquote({ tokens }) {
+        return `<blockquote class="post__quote">\n${this.parser.parse(tokens)}</blockquote>\n`;
+      },
+      link({ href, title, tokens }) {
+        const inner = this.parser.parseInline(tokens);
+        if (!href || UNSAFE_URI.test(href.trim())) return inner;
+        const ext = /^https?:\/\//i.test(href) ? ' target="_blank" rel="noopener noreferrer"' : "";
+        return `<a href="${escAttr(href)}"${title ? ` title="${escAttr(title)}"` : ""}${ext}>${inner}</a>`;
+      },
+      image({ href, title, text }) {
+        if (!href || UNSAFE_URI.test(href.trim())) return escAttr(text);
+        const tail = `alt="${escAttr(text)}"${title ? ` title="${escAttr(title)}"` : ""}`;
+        if (!isLocalRaster(href)) return `<img loading="lazy" decoding="async" src="${escAttr(href)}" ${tail}>`;
+        const enc = encodeURIComponent(href);
+        const size = imageMetaCache.get(href.split(/[?#]/)[0]);
+        const dim = size ? ` width="${size.width}" height="${size.height}"` : "";
+        return `<img${dim} loading="lazy" decoding="async" src="/_next/image?url=${enc}&w=1280&q=75" srcset="/_next/image?url=${enc}&w=640&q=75 640w, /_next/image?url=${enc}&w=1280&q=75 1280w" sizes="(max-width: 768px) 100vw, 720px" ${tail}>`;
+      },
+      code({ text, lang }) {
+        const cleanLang = (lang ?? "plaintext").trim().toLowerCase() || "plaintext";
+        let pre = `<pre class="post__codeblock" data-language="${escAttr(cleanLang)}"><code>${escAttr(text)}</code></pre>`;
+        if (highlighter) {
+          try {
+            pre = highlighter
+              .codeToHtml(text, { lang: cleanLang, theme: "github-dark" })
+              .replace('<pre class="shiki github-dark"', `<pre class="shiki github-dark post__codeblock" data-language="${escAttr(cleanLang)}"`)
+              .replace(/style="background-color:[^;"]+;?/, 'style="');
+          } catch {}
+        }
+        const tag = cleanLang !== "plaintext" ? `<span class="codeblock__lang">${escAttr(cleanLang)}</span>` : "";
+        return `<div class="codeblock">${pre}<div class="codeblock__bar">${tag}<button type="button" class="codeblock__copy"><span class="i18n-zh">复制</span><span class="i18n-en">Copy</span></button><span class="sr-only" role="status"></span></div></div>\n`;
+      },
+      html({ text }) {
+        return text.replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, "").replace(/\son\w+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "").replace(/javascript\s*:/gi, "");
+      },
+    },
   });
 
-  html = html.replace(
-    /<a\s+href="(https?:\/\/[^"]+)"/gi,
-    '<a href="$1" target="_blank" rel="noopener noreferrer"',
-  );
-
-  html = html.replace(/<blockquote>/gi, '<blockquote class="post__quote">');
-  html = html.replace(/<pre>/gi, '<pre class="post__codeblock">');
-
-  // 构建期包裹代码块与语言/复制工具栏，避免客户端 useEffect 搬运 DOM 引起 CLS
-  html = html.replace(/<pre([^>]*)>([\s\S]*?)<\/pre>/gi, (whole, attrs: string) => {
-    const langMatch = attrs.match(/\bdata-language="([^"]+)"/i);
-    const lang = langMatch ? langMatch[1] : "";
-    const langHtml = lang ? `<span class="codeblock__lang">${lang}</span>` : "";
-    return `<div class="codeblock">${whole}<div class="codeblock__bar">${langHtml}<button type="button" class="codeblock__copy">复制</button><span class="sr-only" role="status"></span></div></div>`;
-  });
-
-  html = await optimizeImages(html);
-
-  return html;
+  return { html: await parser.parse(md), headings };
 }
 
-function extractHeadings(html: string): { id: string; text: string; level: number }[] {
-  const headings: { id: string; text: string; level: number }[] = [];
-  const regex = /<(h[23])\s+id="([^"]+)"[^>]*>(.*?)<\/\1>/gi;
-  let match;
-  while ((match = regex.exec(html)) !== null) {
-    const level = Number(match[1].charAt(1));
-    const id = match[2];
-    const text = match[3].replace(/<[^>]+>/g, "").replace(/^#/, "").trim();
-    if (text) headings.push({ id, text, level });
+async function main() {
+  let highlighter: Highlighter | null = null;
+  try { highlighter = await createHighlighter({ themes: ["github-dark"], langs: HIGHLIGHT_LANGS }); } catch (err) {
+    console.warn("Shiki highlighter failed to load:", err);
   }
-  return headings;
-}
-
-// 站内本地图片才探尺寸：public/ 下读得到的文件加 width/height，
-// 让浏览器在图片加载前预留位置（防 CLS）。远端图片与 SVG 不动；
-// 探不到时不让构建失败，只留警告，图片按原来方式输出。
-async function probeLocalImageSize(src: string): Promise<{ width: number; height: number } | null> {
-  if (!src.startsWith("/") || src.startsWith("/_next/image") || src.endsWith(".svg")) return null;
-  try {
-    const file = path.join(process.cwd(), "public", src);
-    const meta = await sharp(file).metadata();
-    if (meta.width && meta.height) return { width: meta.width, height: meta.height };
-  } catch (error) {
-    console.warn(`Image size probe failed for ${src}:`, error);
-  }
-  return null;
-}
-
-async function optimizeImages(html: string): Promise<string> {
-  const pattern = /<img\s([^>]*)src="([^"]+)"([^>]*)>/gi;
-  let result = "";
-  let lastIndex = 0;
-  let match: RegExpExecArray | null;
-  while ((match = pattern.exec(html)) !== null) {
-    const [whole, before, src, after] = match;
-    result += html.slice(lastIndex, match.index);
-    let optimizedSrc = src;
-    if (!src.startsWith("/_next/image") && !src.endsWith(".svg")) {
-      optimizedSrc = `/_next/image?url=${encodeURIComponent(src)}&w=1280&q=75`;
-    }
-    let attrs = `${before}src="${optimizedSrc}"${after}`;
-    if (!/\bloading=/.test(attrs)) attrs = `loading="lazy" ${attrs}`;
-    if (!/\bdecoding=/.test(attrs)) attrs = `decoding="async" ${attrs}`;
-    if (!/\bwidth=/.test(attrs) && !/\bheight=/.test(attrs)) {
-      const size = await probeLocalImageSize(src);
-      if (size) attrs = `width="${size.width}" height="${size.height}" ${attrs}`;
-    }
-    result += `<img ${attrs}>`;
-    lastIndex = match.index + whole.length;
-  }
-  result += html.slice(lastIndex);
-  return result;
-}
-
-// ---- 代码高亮（构建期 Shiki，零客户端 JS） ----
-// 主题 github-dark：标准配色。Shiki 输出的 pre 自带深色背景，
-// 这里去掉背景色声明，让代码块继续用正站安静的 pre 底色与边框，
-// 只保留 token 颜色。未知语言时保留原样，不让整站构建失败。
-
-const HIGHLIGHT_LANGS = [
-  "typescript",
-  "javascript",
-  "tsx",
-  "jsx",
-  "json",
-  "jsonc",
-  "bash",
-  "shell",
-  "shellscript",
-  "python",
-  "go",
-  "rust",
-  "sql",
-  "css",
-  "html",
-  "xml",
-  "yaml",
-  "toml",
-  "markdown",
-  "diff",
-  "dockerfile",
-  "plaintext",
-  "text",
-  "c",
-  "cpp",
-  "java",
-  "kotlin",
-  "swift",
-  "lua",
-];
-
-type HighlighterInstance = Awaited<ReturnType<typeof createHighlighter>>;
-
-function decodeHtmlEntities(s: string): string {
-  return s
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'");
-}
-
-function styleHighlight(highlighted: string, lang: string): string {
-  return highlighted
-    .replace('<pre class="shiki github-dark"', '<pre class="shiki github-dark post__codeblock"')
-    .replace(/<pre /, `<pre data-language="${lang}" `)
-    .replace(/style="background-color:[^;"]+;?/, 'style="');
-}
-
-async function highlightCodeBlocks(html: string, highlighter: HighlighterInstance): Promise<string> {
-  const pattern = /<pre><code(?: class="language-([\w+-]+)")?>([\s\S]*?)<\/code><\/pre>/gi;
-  let result = "";
-  let lastIndex = 0;
-  let match: RegExpExecArray | null;
-  while ((match = pattern.exec(html)) !== null) {
-    const [whole, langAttr, escaped] = match;
-    const lang = (langAttr ?? "plaintext").toLowerCase();
-    result += html.slice(lastIndex, match.index);
-    try {
-      const code = decodeHtmlEntities(escaped);
-      const highlighted = await highlighter.codeToHtml(code, { lang, theme: "github-dark" });
-      result += styleHighlight(highlighted, lang);
-    } catch {
-      result += whole;
-    }
-    lastIndex = match.index + whole.length;
-  }
-  result += html.slice(lastIndex);
-  return result;
-}
-
-async function main(): Promise<void> {
-  marked.setOptions({ gfm: true, breaks: false });
-
-  let highlighter: HighlighterInstance | null = null;
-  try {
-    highlighter = await createHighlighter({ themes: ["github-dark"], langs: HIGHLIGHT_LANGS });
-  } catch (error) {
-    console.warn("Shiki highlighter failed to load, code blocks will render unhighlighted:", error);
-  }
-
-  const files = fs.readdirSync(POSTS_DIR).filter((f) => f.endsWith(".md"));
-
-  const posts: PostData[] = [];
-  for (const file of files) {
+  const posts: Post[] = [];
+  for (const file of fs.readdirSync(POSTS_DIR).filter((f) => f.endsWith(".md"))) {
     const slug = file.replace(/\.md$/, "");
-    const fullPath = path.join(POSTS_DIR, file);
-    const raw = fs.readFileSync(fullPath, "utf8");
-    const { data, content } = matter(raw) as { data: PostFrontmatter; content: string };
-
-    const rawHtml = marked.parse(content) as string;
-    const highlightedHtml = highlighter ? await highlightCodeBlocks(rawHtml, highlighter) : rawHtml;
-    const html = sanitizeHtml(await applyMdxTransforms(highlightedHtml));
-    const headings = extractHeadings(html);
-
+    const { data, content } = matter(fs.readFileSync(path.join(POSTS_DIR, file), "utf8"));
+    const { html, headings } = await compilePost(content, highlighter);
     posts.push({
       slug,
-      title: data.title ?? slug,
+      title: typeof data.title === "string" && data.title.trim() ? data.title.trim() : slug,
       date: toISODate(data.date),
-      category: data.category ?? "未分类",
-      tags: Array.isArray(data.tags) ? data.tags : [],
-      excerpt: data.excerpt ?? "",
+      category: typeof data.category === "string" && data.category.trim() ? data.category.trim() : "未分类",
+      tags: Array.isArray(data.tags) ? data.tags.map(String) : [],
+      excerpt: typeof data.excerpt === "string" ? data.excerpt.trim() : "",
       readingTime: estimateReadingTime(content),
       html,
       headings,
     });
   }
-
-  posts.sort((a, b) => (a.date < b.date ? 1 : -1));
-
+  posts.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.slug.localeCompare(b.slug)));
   fs.writeFileSync(OUT_FILE, JSON.stringify(posts, null, 2));
   console.log(`✅ Generated ${posts.length} posts → ${OUT_FILE}`);
-
-  if (highlighter) highlighter.dispose();
+  highlighter?.dispose();
 }
 
-main().catch((error) => {
-  console.error(error);
-  process.exit(1);
-});
+main().catch((err) => { console.error(err); process.exit(1); });

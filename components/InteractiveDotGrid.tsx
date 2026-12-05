@@ -2,272 +2,232 @@
 
 import { useEffect, useRef } from "react";
 
-interface Dot {
-  ox: number;
-  oy: number;
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  baseAlpha: number;
-}
+interface Dot { ox: number; oy: number; x: number; y: number; vx: number; vy: number; }
+interface Ripple { x: number; y: number; radius: number; strength: number; }
 
-interface Ripple {
-  x: number;
-  y: number;
-  radius: number;
-  strength: number;
-}
+const SPACING = 24;
+const RADIUS = 148;
+const RADIUS_SQ = RADIUS * RADIUS;
+const PULL = 0.24;
+const SPRING = 0.085;
+const DAMPING = 0.78;
+const BUCKETS = 8;
+const PI2 = Math.PI * 2;
 
-// 首页交互式引力点阵：
-// - 静止时完全休眠（零后台 CPU 占用），仅呈淡淡的暖炭点阵肌理
-// - 鼠标滑过时周围点阵受柔和引力微聚并泛起暖砂微光，带弹簧阻尼回弹
-// - 点击页面空白处触发一圈柔和涟漪波，尊重 prefers-reduced-motion
+const STATIC_STYLES = Array.from({ length: BUCKETS }, (_, i) => `rgba(191,179,155,${(0.025 + ((i + 0.5) / BUCKETS) * 0.095).toFixed(3)})`);
+const ACTIVE_STYLES = Array.from({ length: BUCKETS }, (_, i) => {
+  const t = (i + 1) / BUCKETS;
+  return `rgba(${Math.round(182 + t * 34)},${Math.round(171 + t * 35)},${Math.round(150 + t * 36)},${Math.min(0.38, 0.12 + t * 0.26).toFixed(3)})`;
+});
+
+// 首页引力点阵：离屏烘焙静态底图 + 稀疏邻域活跃点合批绘制，静止 0% CPU
 export default function InteractiveDotGrid() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
+    const ctx = canvas?.getContext("2d");
+    const bgCanvas = document.createElement("canvas");
+    const bgCtx = bgCanvas.getContext("2d");
+    if (!canvas || !ctx || !bgCtx) return;
 
-    const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let reducedMotion = reducedMotionQuery.matches;
-
-    const SPACING = 24;
-    const INTERACT_RADIUS = 148;
-    const INTERACT_RADIUS_SQ = INTERACT_RADIUS * INTERACT_RADIUS;
-    const PULL_STRENGTH = 0.24;
-    const SPRING = 0.085;
-    const DAMPING = 0.78;
-
-    let width = 0;
-    let height = 0;
-    let dpr = 1;
+    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let reducedMotion = motionQuery.matches;
+    let width = 0, height = 0, dpr = 1, cols = 0, rows = 0, offsetX = 0, offsetY = 0;
     let dots: Dot[] = [];
-    let ripples: Ripple[] = [];
-
-    const pointer = {
-      x: -9999,
-      y: -9999,
-      active: false,
-    };
-
+    let activeFlag = new Uint8Array(0);
+    let activeList: number[] = [];
+    const ripples: Ripple[] = [];
+    const bucketDots: number[][] = Array.from({ length: BUCKETS }, () => []);
+    const pointer = { x: -9999, y: -9999, active: false };
     let rafId: number | null = null;
+
+    const activateArea = (cx: number, cy: number, r: number) => {
+      const c0 = Math.max(0, Math.floor((cx - r - offsetX) / SPACING));
+      const c1 = Math.min(cols - 1, Math.ceil((cx + r - offsetX) / SPACING));
+      const r0 = Math.max(0, Math.floor((cy - r - offsetY) / SPACING));
+      const r1 = Math.min(rows - 1, Math.ceil((cy + r - offsetY) / SPACING));
+      for (let row = r0; row <= r1; row++) {
+        for (let col = c0, idx = row * cols + c0; col <= c1; col++, idx++) {
+          if (!activeFlag[idx]) { activeFlag[idx] = 1; activeList.push(idx); }
+        }
+      }
+    };
 
     const buildGrid = () => {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       width = window.innerWidth;
       height = window.innerHeight;
-      canvas.width = Math.floor(width * dpr);
-      canvas.height = Math.floor(height * dpr);
+      canvas.width = bgCanvas.width = Math.floor(width * dpr);
+      canvas.height = bgCanvas.height = Math.floor(height * dpr);
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
 
-      const cols = Math.ceil(width / SPACING) + 1;
-      const rows = Math.ceil(height / SPACING) + 1;
-      const offsetX = (width - (cols - 1) * SPACING) / 2;
-      const offsetY = (height - (rows - 1) * SPACING) / 2;
-      const cx = width * 0.5;
-      const cy = height * 0.44;
-      const rx = Math.max(width * 0.48, 280);
-      const ry = Math.max(height * 0.46, 260);
+      cols = Math.ceil(width / SPACING) + 1;
+      rows = Math.ceil(height / SPACING) + 1;
+      offsetX = (width - (cols - 1) * SPACING) / 2;
+      offsetY = (height - (rows - 1) * SPACING) / 2;
+      dots = new Array(cols * rows);
+      activeFlag = new Uint8Array(dots.length);
+      activeList = [];
 
-      const next: Dot[] = [];
+      const cx = width * 0.5, cy = height * 0.44;
+      const rx = Math.max(width * 0.48, 280), ry = Math.max(height * 0.46, 260);
+      const staticBuckets: number[][] = Array.from({ length: BUCKETS }, () => []);
+
       for (let r = 0; r < rows; r++) {
-        const oy = offsetY + r * SPACING;
+        const y = offsetY + r * SPACING;
+        const ny2 = ((y - cy) / ry) ** 2;
         for (let c = 0; c < cols; c++) {
-          const ox = offsetX + c * SPACING;
-          const nx = (ox - cx) / rx;
-          const ny = (oy - cy) / ry;
-          const ellip = nx * nx + ny * ny;
-          // 边缘柔和消融进暖炭底色，中心略清晰但不抢正文
-          const vignette = Math.max(0, 1 - ellip * 0.72);
-          const baseAlpha = 0.025 + vignette * 0.095;
-          next.push({ ox, oy, x: ox, y: oy, vx: 0, vy: 0, baseAlpha });
+          const i = r * cols + c;
+          const x = offsetX + c * SPACING;
+          const vignette = Math.max(0, 1 - (((x - cx) / rx) ** 2 + ny2) * 0.72);
+          dots[i] = { ox: x, oy: y, x, y, vx: 0, vy: 0 };
+          staticBuckets[Math.min(BUCKETS - 1, Math.floor(vignette * BUCKETS))].push(i);
         }
       }
-      dots = next;
+
+      bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      bgCtx.clearRect(0, 0, width, height);
+      for (let b = 0; b < BUCKETS; b++) {
+        const list = staticBuckets[b];
+        if (!list.length) continue;
+        bgCtx.fillStyle = STATIC_STYLES[b];
+        bgCtx.beginPath();
+        for (const idx of list) {
+          const d = dots[idx];
+          bgCtx.moveTo(d.ox + 1.05, d.oy);
+          bgCtx.arc(d.ox, d.oy, 1.05, 0, PI2);
+        }
+        bgCtx.fill();
+      }
     };
 
     const drawStatic = () => {
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, width, height);
-      for (let i = 0; i < dots.length; i++) {
-        const d = dots[i];
-        ctx.fillStyle = `rgba(191, 179, 155, ${d.baseAlpha.toFixed(3)})`;
-        ctx.beginPath();
-        ctx.arc(d.ox, d.oy, 1.05, 0, Math.PI * 2);
-        ctx.fill();
-      }
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(bgCanvas, 0, 0);
     };
 
     const tick = () => {
       rafId = null;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, width, height);
+      if (document.hidden || reducedMotion) return;
 
-      // 更新点击涟漪
       for (let i = ripples.length - 1; i >= 0; i--) {
-        ripples[i].radius += 8;
-        ripples[i].strength *= 0.945;
-        if (ripples[i].strength < 0.04 || ripples[i].radius > 540) {
-          ripples.splice(i, 1);
-        }
+        const rp = ripples[i];
+        rp.radius += 8;
+        rp.strength *= 0.945;
+        if (rp.strength < 0.04 || rp.radius > 540) ripples.splice(i, 1);
+        else activateArea(rp.x, rp.y, rp.radius + 46);
       }
+      if (pointer.active) activateArea(pointer.x, pointer.y, RADIUS);
 
-      let moving = ripples.length > 0;
+      drawStatic();
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      for (let b = 0; b < BUCKETS; b++) bucketDots[b].length = 0;
 
-      for (let i = 0; i < dots.length; i++) {
+      for (let k = activeList.length - 1; k >= 0; k--) {
+        const i = activeList[k];
         const d = dots[i];
-        let targetX = d.ox;
-        let targetY = d.oy;
-        let glow = 0;
+        let tx = d.ox, ty = d.oy, glow = 0;
 
-        if (pointer.active && !reducedMotion) {
-          const dx = pointer.x - d.ox;
-          const dy = pointer.y - d.oy;
-          const distSq = dx * dx + dy * dy;
-          if (distSq < INTERACT_RADIUS_SQ && distSq > 0.001) {
-            const dist = Math.sqrt(distSq);
-            const falloff = 1 - dist / INTERACT_RADIUS;
-            const eased = falloff * falloff;
-            // 柔和引力：靠近指针的点轻向指针聚拢并微亮
-            targetX = d.ox + dx * eased * PULL_STRENGTH;
-            targetY = d.oy + dy * eased * PULL_STRENGTH;
+        if (pointer.active) {
+          const dx = pointer.x - d.ox, dy = pointer.y - d.oy, d2 = dx * dx + dy * dy;
+          if (d2 < RADIUS_SQ && d2 > 0.001) {
+            const eased = (1 - Math.sqrt(d2) / RADIUS) ** 2;
+            tx += dx * eased * PULL;
+            ty += dy * eased * PULL;
             glow = eased;
           }
         }
-
-        // 叠加点击涟漪的径向推力
-        for (let r = 0; r < ripples.length; r++) {
-          const rp = ripples[r];
-          const rdx = d.ox - rp.x;
-          const rdy = d.oy - rp.y;
-          const rDist = Math.hypot(rdx, rdy);
-          const band = Math.abs(rDist - rp.radius);
+        for (const rp of ripples) {
+          const rdx = d.ox - rp.x, rdy = d.oy - rp.y, rDist = Math.hypot(rdx, rdy), band = Math.abs(rDist - rp.radius);
           if (band < 46 && rDist > 0.001) {
             const wave = (1 - band / 46) * rp.strength;
-            targetX += (rdx / rDist) * wave * 12;
-            targetY += (rdy / rDist) * wave * 12;
-            glow = Math.max(glow, wave * 0.75);
+            tx += (rdx / rDist) * wave * 12;
+            ty += (rdy / rDist) * wave * 12;
+            if (wave * 0.75 > glow) glow = wave * 0.75;
           }
         }
 
-        d.vx = (d.vx + (targetX - d.x) * SPRING) * DAMPING;
-        d.vy = (d.vy + (targetY - d.y) * SPRING) * DAMPING;
+        d.vx = (d.vx + (tx - d.x) * SPRING) * DAMPING;
+        d.vy = (d.vy + (ty - d.y) * SPRING) * DAMPING;
         d.x += d.vx;
         d.y += d.vy;
 
-        if (
-          Math.abs(targetX - d.x) > 0.04 ||
-          Math.abs(targetY - d.y) > 0.04 ||
-          Math.abs(d.vx) > 0.04 ||
-          Math.abs(d.vy) > 0.04
-        ) {
-          moving = true;
-        } else {
-          d.x = targetX;
-          d.y = targetY;
-          d.vx = 0;
-          d.vy = 0;
+        const settled = Math.abs(tx - d.x) <= 0.04 && Math.abs(ty - d.y) <= 0.04 && Math.abs(d.vx) <= 0.04 && Math.abs(d.vy) <= 0.04;
+        if (settled && tx === d.ox && ty === d.oy && glow <= 0.005) {
+          d.x = d.ox; d.y = d.oy; d.vx = d.vy = 0;
+          activeFlag[i] = 0;
+          activeList[k] = activeList[activeList.length - 1];
+          activeList.pop();
+          continue;
         }
+        if (settled) { d.x = tx; d.y = ty; d.vx = d.vy = 0; }
 
-        const radius = 1 + glow * 0.6;
-        const alpha = Math.min(0.38, d.baseAlpha + glow * 0.26);
-        // 静止为低对比暖砂灰，靠近指针克制微亮，不压正文可读性
-        const rCol = Math.round(182 + glow * (216 - 182));
-        const gCol = Math.round(171 + glow * (206 - 171));
-        const bCol = Math.round(150 + glow * (186 - 150));
+        ctx.clearRect(d.ox - 2.5, d.oy - 2.5, 5, 5);
+        bucketDots[Math.min(BUCKETS - 1, Math.floor(glow * BUCKETS))].push(d.x, d.y, 1 + glow * 0.6);
+      }
 
-        ctx.fillStyle = `rgba(${rCol}, ${gCol}, ${bCol}, ${alpha.toFixed(3)})`;
+      for (let b = 0; b < BUCKETS; b++) {
+        const arr = bucketDots[b];
+        if (!arr.length) continue;
+        ctx.fillStyle = ACTIVE_STYLES[b];
         ctx.beginPath();
-        ctx.arc(d.x, d.y, radius, 0, Math.PI * 2);
+        for (let k = 0; k < arr.length; k += 3) {
+          ctx.moveTo(arr[k] + arr[k + 2], arr[k + 1]);
+          ctx.arc(arr[k], arr[k + 1], arr[k + 2], 0, PI2);
+        }
         ctx.fill();
       }
-
-      if (moving) {
-        rafId = window.requestAnimationFrame(tick);
-      }
+      if (activeList.length > 0 || ripples.length > 0) rafId = window.requestAnimationFrame(tick);
     };
 
-    const wake = () => {
+    const wake = () => { if (!reducedMotion && !document.hidden && rafId === null) rafId = window.requestAnimationFrame(tick); };
+    const onPointerMove = (e: PointerEvent) => { if (e.pointerType !== "touch") { pointer.x = e.clientX; pointer.y = e.clientY; pointer.active = true; wake(); } };
+    const onPointerLeave = () => { if (pointer.active) { pointer.active = false; wake(); } };
+    const spawnRipple = (x: number, y: number, strength: number) => {
       if (reducedMotion) return;
-      if (rafId === null) {
-        rafId = window.requestAnimationFrame(tick);
-      }
-    };
-
-    const onPointerMove = (event: PointerEvent) => {
-      if (event.pointerType === "touch") return;
-      pointer.x = event.clientX;
-      pointer.y = event.clientY;
-      pointer.active = true;
-      wake();
-    };
-
-    const onPointerLeave = () => {
-      pointer.active = false;
-      wake();
-    };
-
-    const onPointerDown = (event: PointerEvent) => {
-      if (reducedMotion) return;
-      const target = event.target as HTMLElement | null;
-      // 点在链接或按钮上时不干扰常规交互，点在空白处泛起涟漪
-      if (target?.closest("a, button")) return;
-      ripples.push({ x: event.clientX, y: event.clientY, radius: 6, strength: 1 });
+      ripples.push({ x, y, radius: 6, strength });
       if (ripples.length > 3) ripples.shift();
       wake();
     };
-
-    const onCustomRipple = (event: Event) => {
-      if (reducedMotion) return;
-      const detail = (event as CustomEvent<{ x?: number; y?: number }>).detail;
-      const x = typeof detail?.x === "number" ? detail.x : 48;
-      const y = typeof detail?.y === "number" ? detail.y : 48;
-      ripples.push({ x, y, radius: 10, strength: 1.15 });
-      if (ripples.length > 3) ripples.shift();
-      wake();
+    const onPointerDown = (e: PointerEvent) => { if (!(e.target as HTMLElement | null)?.closest("a, button")) spawnRipple(e.clientX, e.clientY, 1); };
+    const onCustomRipple = (e: Event) => {
+      const d = (e as CustomEvent<{ x?: number; y?: number }>).detail;
+      spawnRipple(typeof d?.x === "number" ? d.x : 48, typeof d?.y === "number" ? d.y : 48, 1.15);
     };
-
-    const onResize = () => {
-      buildGrid();
-      drawStatic();
-      if (pointer.active || ripples.length > 0) wake();
+    const onResize = () => { buildGrid(); drawStatic(); if (pointer.active || ripples.length) wake(); };
+    const onMotionChange = (e: MediaQueryListEvent) => {
+      reducedMotion = e.matches;
+      if (reducedMotion) { if (rafId !== null) { window.cancelAnimationFrame(rafId); rafId = null; } ripples.length = 0; activeList.length = 0; activeFlag.fill(0); drawStatic(); }
     };
-
-    const onMotionChange = (event: MediaQueryListEvent) => {
-      reducedMotion = event.matches;
-      if (reducedMotion) {
-        if (rafId !== null) {
-          window.cancelAnimationFrame(rafId);
-          rafId = null;
-        }
-        ripples = [];
-        drawStatic();
-      }
+    const onVisibility = () => {
+      if (document.hidden && rafId !== null) { window.cancelAnimationFrame(rafId); rafId = null; }
+      else if (!document.hidden && (activeList.length || ripples.length || pointer.active)) wake();
     };
 
     buildGrid();
     drawStatic();
-
     window.addEventListener("pointermove", onPointerMove, { passive: true });
-    document.addEventListener("pointerleave", onPointerLeave);
+    document.documentElement.addEventListener("pointerleave", onPointerLeave);
+    window.addEventListener("blur", onPointerLeave);
     window.addEventListener("pointerdown", onPointerDown, { passive: true });
     window.addEventListener("magicbowl:ripple", onCustomRipple);
     window.addEventListener("resize", onResize, { passive: true });
-    reducedMotionQuery.addEventListener("change", onMotionChange);
+    document.addEventListener("visibilitychange", onVisibility);
+    motionQuery.addEventListener("change", onMotionChange);
 
     return () => {
       if (rafId !== null) window.cancelAnimationFrame(rafId);
       window.removeEventListener("pointermove", onPointerMove);
-      document.removeEventListener("pointerleave", onPointerLeave);
+      document.documentElement.removeEventListener("pointerleave", onPointerLeave);
+      window.removeEventListener("blur", onPointerLeave);
       window.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("magicbowl:ripple", onCustomRipple);
       window.removeEventListener("resize", onResize);
-      reducedMotionQuery.removeEventListener("change", onMotionChange);
+      document.removeEventListener("visibilitychange", onVisibility);
+      motionQuery.removeEventListener("change", onMotionChange);
     };
   }, []);
 

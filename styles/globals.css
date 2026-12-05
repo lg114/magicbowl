@@ -1,18 +1,6 @@
-/* ============================================================
-   MagicBowl — 全局样式入口（globals）
-   使用 CSS Cascade Layers (@layer) 显式声明层叠优先级，
-   不再隐式依赖 @import 顺序。
-   ============================================================ */
+@layer tokens, base, chrome, pages;
 
-@layer tokens, base, chrome, pages, responsive;
-
-@import "./tokens.css" layer(tokens);
-@import "./base.css" layer(base);
+@import "./base.css";
 @import "./chrome.css" layer(chrome);
-@import "./home.css" layer(pages);
-@import "./archive.css" layer(pages);
+@import "./pages.css" layer(pages);
 @import "./post.css" layer(pages);
-@import "./notfound.css" layer(pages);
-@import "./projects.css" layer(pages);
-@import "./footer.css" layer(pages);
-@import "./responsive.css" layer(responsive);
